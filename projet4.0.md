@@ -35,7 +35,12 @@ explorer et comparer plusieurs algorithmes :
 	        Représenter chaque solution comme une séquence de mouvements.
 	        Utiliser des techniques de croisement et de mutation pour générer de nouvelles solutions.
 	        Mesurer la qualité des solutions avec une fonction de fitness (distance de la voiture rouge à la sortie, nombre de mouvements inutiles, etc.).
-
+         
+        Recherche Monte Carlo (MCTS - Monte Carlo Tree Search)
+            Une méthode utilisée dans les jeux complexes comme le Go. MCTS simule
+            aléatoirement des séquences de mouvements à partir de l’état actuel
+            pour évaluer les actions les plus prometteuses.
+   
 non-trivial : 
 
 le probleme de ce jeu est NP-COMPLET
