@@ -20,4 +20,13 @@ Pour l'instant, c'est un peu confus.
 
 Le sujet mériterait de se focaliser seulement sur un des aspects algorithmiques de la conduite autonome (ou d'un sujet proche). Il faut s'assurer que la solution algorithmique existe tout en étant non triviale (faire des recherches), afin d'alimenter un projet de plusieurs mois.
 
-Écrire un sujet autour de cette fonctionalité.
+Écrire un sujet autour de cette fonctionnalité.
+
+## 13/12/2024 Degorre
+
+Le sujet est un solveur d'un jeu logique classique. Il semble assez facilement codable avec des techniques de backtracking de base. Probablement un projet trop court.
+
+Préconisation : (encore) changer de sujet.
+
+[ ] Trouver un sujet
+[ ] Nettoyer anciens sujets, renommer le dernier README.md
