@@ -30,3 +30,11 @@ Préconisation : (encore) changer de sujet.
 
 [ ] Trouver un sujet
 [ ] Nettoyer anciens sujets, renommer le dernier README.md
+
+## 22/01/2025 Bernardi
+
+TODO
+
+[ ] GUI qui montre comme un rectangle modelisant un veicule peut se deplacer
+	(an avant, an arrière, virer, ...)
+	par rapport à un rectagle modelisant une place de parking.
