@@ -5,12 +5,15 @@ public class Vehicule{
     private double x;
     private double y;
     private double angle;
+    private double angleRouesAvant;
 
     // Constructeur
     public Vehicule(double x, double y, double angle){
         this.x = x;
         this.y = y;
         this.angle = angle;
+        this.angleRouesAvant = 0;
+        
     }
 
     // Getters
@@ -27,6 +30,10 @@ public class Vehicule{
         return this.angle;
     }
 
+    public double getAngleRouesAvant(){
+        return this.angleRouesAvant;
+    }
+
     // Setters
 
     public void setX(double x){
@@ -39,6 +46,10 @@ public class Vehicule{
 
     public void setAngle(double a){
         this.angle = a;
+    }
+
+    public void setAngleRouesAvant(double a){
+        this.angleRouesAvant = a;
     }
 
     // Deplacements

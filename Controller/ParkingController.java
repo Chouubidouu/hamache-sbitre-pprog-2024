@@ -26,14 +26,20 @@ public class ParkingController {
                     case KeyEvent.VK_DOWN:
                         vehicule.reculer(5);
                         break;
-                    // case KeyEvent.VK_LEFT:
-                    //     vehicule.tourner(-10);
-                    //     break;
-                    // case KeyEvent.VK_RIGHT:
-                    //     vehicule.tourner(10);
-                    //     break;
+                    case KeyEvent.VK_LEFT:
+                        vehicule.setAngleRouesAvant(-10);
+                        break;
+                    case KeyEvent.VK_RIGHT:
+                        vehicule.setAngleRouesAvant(10);
+                        break;
                 }
                 view.repaint();
+            }
+            @Override
+            public void keyReleased(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_RIGHT) {
+                    vehicule.setAngleRouesAvant(0); // Remettre les roues droites
+                }
             }
         });
     }
