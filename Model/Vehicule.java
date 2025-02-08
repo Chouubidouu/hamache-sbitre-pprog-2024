@@ -55,15 +55,31 @@ public class Vehicule{
     // Deplacements
 
     public void avancer(double distance){
-        double radiant = Math.toRadians(this.angle); // Convertir l'angle qui est en degré en radiant
-        this.x += distance * Math.cos(radiant);
-        this.y += distance * Math.sin(radiant);
+        double radianR = Math.toRadians(this.angleRouesAvant);
+        double radian = Math.toRadians(this.angle); // Convertir l'angle qui est en degré en radiant
+        if(radianR != 0){
+            double L = 50; // 50 pixels
+            double R = L / Math.tan(radianR); // Rayon de braquage
+            double dtheta = distance / R; // Calcul de la variation d'angle
+            // Calcul du centre de rotation
+            double cx = x - R * Math.sin(radian);
+            double cy = y + R * Math.cos(radian);
+            // Mise à jour de l'orientation (conversion en degrés)
+            double newTheta = radian + dtheta;
+            this.angle = (Math.toDegrees(newTheta)) % 360;
+            // Mise à jour de la position en suivant l'arc de cercle
+            this.x = cx + R * Math.sin(newTheta);
+            this.y = cy - R * Math.cos(newTheta);
+
+        }else{
+            this.x += distance * Math.cos(radian);
+            this.y += distance * Math.sin(radian);
+        }
+        
     }
 
     public void reculer(double distance){
-        double radiant = Math.toRadians(this.angle);
-        this.x -= distance * Math.cos(radiant);
-        this.y -= distance * Math.sin(radiant);
+       avancer(-distance);
     }
 
     public void tourner(double angle){
