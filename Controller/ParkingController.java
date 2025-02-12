@@ -9,13 +9,13 @@ public class ParkingController {
     private ParkingView view;
     private Vehicule vehicule;
 
-    public ParkingController(ParkingView view, Vehicule vehicule){
+    public ParkingController(ParkingView view, Vehicule vehicule) {
         this.view = view;
         this.vehicule = vehicule;
         Listener();
     }
 
-    private void Listener(){
+    private void Listener() {
         view.deplacements(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
@@ -27,21 +27,22 @@ public class ParkingController {
                         vehicule.reculer(5);
                         break;
                     case KeyEvent.VK_LEFT:
-                        vehicule.setAngleRouesAvant(-10);
+                        vehicule.tournerRouesAvant(-5);
                         break;
                     case KeyEvent.VK_RIGHT:
-                        vehicule.setAngleRouesAvant(10);
+                        vehicule.tournerRouesAvant(5);
                         break;
                 }
                 view.repaint();
             }
+
             @Override
             public void keyReleased(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-                    vehicule.setAngleRouesAvant(0); // Remettre les roues droites
+                    vehicule.redresserRoues(); // Remettre les roues droites
                 }
+                view.repaint();
             }
         });
     }
-    
 }

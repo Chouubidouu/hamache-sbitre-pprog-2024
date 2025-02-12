@@ -3,83 +3,97 @@ package View;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 import java.awt.geom.AffineTransform;
-
 import Model.Vehicule;
 import Controller.ParkingController;
 
-public class ParkingView extends JFrame{
+public class ParkingView extends JFrame {
     
     private JPanel panel;
     private Vehicule vehicule;
-    private Rectangle parking;
+    private Rectangle parking1;
     private Rectangle parking2;
     private Rectangle parking3;
-    
+    private Rectangle parkingEpi1;
+    private Rectangle parkingEpi2;
+
     private ParkingController controller;
 
-    public ParkingView(){
-       intilisationFrame();
+    public ParkingView() {
+       initialisationFrame();
        initialisationComponent();
        this.controller = new ParkingController(this, vehicule);
        add(panel);
        setVisible(true);
     }
 
-    private void intilisationFrame(){
+    private void initialisationFrame() {
         setTitle("Simulateur Parking");
         setSize(600,600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // fermer et finir le programme
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
     }
 
-    private void initialisationComponent(){
-        panel = new JPanel(){
+    private void initialisationComponent() {
+        panel = new JPanel() {
             @Override
-            protected void paintComponent(Graphics g){
-                super.paintComponents(g);
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
 
-                // stationnement en creneau
+                // Dessiner les places de parking en créneau
                 g2d.setColor(Color.LIGHT_GRAY);
-                g2d.fillRect(parking.x, parking.y, parking.width, parking.height);
+                g2d.fillRect(parking1.x, parking1.y, parking1.width, parking1.height);
                 g2d.fillRect(parking2.x, parking2.y, parking2.width, parking2.height);
                 g2d.fillRect(parking3.x, parking3.y, parking3.width, parking3.height);
-                
-                // Vehicule
-                g2d.setColor(Color.BLACK);
-                //g.fillRect((int) vehicule.getX(), (int) vehicule.getY(), 30, 50);
 
+                // Dessiner les places en épi
+                g2d.setColor(Color.LIGHT_GRAY);
+                g2d.fillRect(parkingEpi1.x, parkingEpi1.y, parkingEpi1.width, parkingEpi1.height);
+                g2d.fillRect(parkingEpi2.x, parkingEpi2.y, parkingEpi2.width, parkingEpi2.height);
+
+                // Dessiner le véhicule
+                g2d.setColor(Color.BLACK);
                 AffineTransform oldTransform = g2d.getTransform();
-                // Rotation du vehicule
+
+                // Positionner et tourner le véhicule
                 g2d.translate(vehicule.getX(), vehicule.getY());
                 g2d.rotate(Math.toRadians(vehicule.getAngle()));
-                g2d.fillRect(-15, -25, 50, 30);
+                g2d.fillRect(-15, -25, 50, 30); // Carrosserie
+
+                // Roues arrière (fixes)
                 g2d.setColor(Color.DARK_GRAY);
                 g2d.fillRect(-15, -25, 10, 5);
                 g2d.fillRect(-15, 0, 10, 5);                
-                
-                // Dessiner les roues avant (qui tournent)
-                AffineTransform roueTransform = g2d.getTransform();
-                g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()),5, 5);
-                g2d.fillRect(25, -25, 10, 5);
-                g2d.setTransform(roueTransform);
 
-                g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()),5, 5);
-                g2d.fillRect(25, 0, 10, 5);  
-                g2d.setTransform(roueTransform);
-              
+                // Roue avant gauche
+                AffineTransform roueGauche = g2d.getTransform();
+                g2d.translate(25, -25);
+                g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()), 5, 2.5);
+                g2d.fillRect(0, 0, 10, 5);
+                g2d.setTransform(roueGauche);
+
+                // Roue avant droite
+                AffineTransform roueDroite = g2d.getTransform();
+                g2d.translate(25, 0);
+                g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()), 5, 2.5);
+                g2d.fillRect(0, 0, 10, 5);
+                g2d.setTransform(roueDroite);
+
+                // Restaurer la transformation d'origine
+                g2d.setTransform(oldTransform);
             }
         };
+
         vehicule = new Vehicule(170, 250, -90);
-        parking = new Rectangle(100,200,35,60);
+        parking1 = new Rectangle(100, 200, 35, 60);
         parking2 = new Rectangle(100, 270, 35, 60);
         parking3 = new Rectangle(100, 340, 35, 60);
+        parkingEpi1 = new Rectangle(300, 200, 60, 35);
+        parkingEpi2 = new Rectangle(300, 270, 60, 35);
     }
     
     public void deplacements(KeyAdapter adapter) {
         super.addKeyListener(adapter);
     }
-    
 }
