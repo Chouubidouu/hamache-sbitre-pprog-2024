@@ -38,3 +38,15 @@ TODO
 [ ] GUI qui montre comme un rectangle modelisant un veicule peut se deplacer
 	(an avant, an arrière, virer, ...)
 	par rapport à un rectagle modelisant une place de parking.
+
+## 12/02/2025 Aubian
+
+/!\ dans la vraie vie, on peut pas trop bouger les roues en étant à l'arrêt, ce serait bien de n'autoriser à bouger les roues qu'en bougeant, et ça change radicalement les solutions.
+
+[ ] Placer quelques obstacles
+
+[ ] Implémenter la visibilité de l'environnement depuis la voiture (potentiellement bloquée par les obstacles)
+
+[ ] Coder A* avec une heuristique simple et une grosse discrétisation de l'espace
+
+[ ] Peut-être que l'étape suivante, c'est de regarder les splines cubiques ?
