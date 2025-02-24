@@ -21,10 +21,10 @@ public class ParkingController {
             public void keyPressed(KeyEvent e) {
                 switch (e.getKeyCode()) {
                     case KeyEvent.VK_UP:
-                        vehicule.avancer(5);
+                        vehicule.avancer(5, view.getObstacles());
                         break;
                     case KeyEvent.VK_DOWN:
-                        vehicule.reculer(5);
+                        vehicule.reculer(5, view.getObstacles());
                         break;
                     case KeyEvent.VK_LEFT:
                         vehicule.tournerRouesAvant(-5);

@@ -17,7 +17,13 @@ public class ParkingView extends JFrame {
     private Rectangle parkingEpi1;
     private Rectangle parkingEpi2;
 
+    private Rectangle[] obstacles;
+
     private ParkingController controller;
+    
+    public Rectangle[] getObstacles() {
+        return obstacles;
+    }
 
     public ParkingView() {
        initialisationFrame();
@@ -82,15 +88,40 @@ public class ParkingView extends JFrame {
 
                 // Restaurer la transformation d'origine
                 g2d.setTransform(oldTransform);
+
+                // Dessiner les obstacles avec bordure pour bien les visualiser
+                for (Rectangle obstacle : obstacles) {
+                    if(vehicule .estVisible(obstacle)){
+                        g2d.setColor(Color.RED);
+                    } else {
+                        g2d.setColor(new Color(100, 0, 0, 100)); // Rouge semi-transparent
+
+                    }
+                    g2d.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    
+                    // Ajouter une bordure noire pour bien voir l'obstacle
+                    g2d.setColor(Color.BLACK);
+                    g2d.drawRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    g2d.setColor(Color.RED); // Remettre la couleur rouge
+                }
             }
         };
 
-        vehicule = new Vehicule(170, 250, -90);
+        vehicule = new Vehicule(250, 400, 0);
         parking1 = new Rectangle(100, 200, 35, 60);
         parking2 = new Rectangle(100, 270, 35, 60);
         parking3 = new Rectangle(100, 340, 35, 60);
-        parkingEpi1 = new Rectangle(300, 200, 60, 35);
-        parkingEpi2 = new Rectangle(300, 270, 60, 35);
+        parkingEpi1 = new Rectangle(300, 100, 60, 35);
+        parkingEpi2 = new Rectangle(300, 170, 60, 35) ;
+        obstacles = new Rectangle[]{
+            new Rectangle(200, 250, 25, 30), 
+            new Rectangle(385, 140, 28, 22),
+            new Rectangle(450, 220, 50, 14),
+            new Rectangle(235, 120, 44, 44),
+            new Rectangle(190, 210, 72, 10),
+            new Rectangle(300, 210, 33, 56),
+              
+        };
     }
     
     public void deplacements(KeyAdapter adapter) {
