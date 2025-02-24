@@ -49,11 +49,11 @@ public class ParkingController {
             vehicule.reculer(5,view.getObstacles());
             mouvement = true;
         }
-        if(keysPressed[KeyEvent.VK_LEFT]) {
+        if((keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_DOWN])) {
             vehicule.tournerRouesAvant(-5);
             mouvement = true;
         }
-        if(keysPressed[KeyEvent.VK_RIGHT]) {
+        if((keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_DOWN])) {
             vehicule.tournerRouesAvant(5);
             mouvement = true;
         }

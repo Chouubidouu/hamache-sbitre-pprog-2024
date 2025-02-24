@@ -1,8 +1,8 @@
 package Model;
 
 import java.awt.Rectangle;
-import java.awt.geom.Rectangle2D;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
 
 
 public class Vehicule {
@@ -11,6 +11,7 @@ public class Vehicule {
     private double y;
     private double angle;
     private double angleRouesAvant;
+    private double currentSpeed;
     private final int largeur = 50;
     private final int hauteur = 30;
 
@@ -20,20 +21,29 @@ public class Vehicule {
         this.y = y;
         this.angle = angle;
         this.angleRouesAvant = 0;
+        this.currentSpeed = 0;
     }
 
     // Getters
-    public double getX() { return this.x; }
-    public double getY() { return this.y; }
-    public double getAngle() { return this.angle; }
-    public double getAngleRouesAvant() { return this.angleRouesAvant; }
+    public double getX(){ return this.x; }
+    public double getY(){ return this.y; }
+    public double getAngle(){ return this.angle; }
+    public double getAngleRouesAvant(){ return this.angleRouesAvant; }
+    public double getCurrentSpeed(){ return this.currentSpeed; }
 
     // Setters
-    public void setX(double x) { this.x = x; }
-    public void setY(double y) { this.y = y; }
-    public void setAngle(double a) { this.angle = a; }
-    public void setAngleRouesAvant(double a) { this.angleRouesAvant = a; }
+    public void setX(double x){ this.x = x; }
+    public void setY(double y){ this.y = y; }
+    public void setAngle(double a){ this.angle = a; }
+    public void setAngleRouesAvant(double a){ this.angleRouesAvant = a; }
+    public void setCurrentSpeed(double s){ this.currentSpeed = s; }
 
+
+    /**
+     * Calcule la zone englobante du véhicule après
+     * avoir appliqué une rotation par rapport au centre
+     * @return la zone englobante du véhicule
+     */
     public Rectangle2D getBoxVoiture() {
         // Création d'un rectangle standard autour de (x, y) pour pouvoir avoir la position au milieu
         Rectangle2D box = new Rectangle2D.Double(x - largeur / 2.0, y - hauteur / 2.0, largeur, hauteur);
@@ -43,16 +53,26 @@ public class Vehicule {
         return transform.createTransformedShape(box).getBounds2D();
     }
 
+    /**
+     * Vérifie si le véhicule touche un obstacle
+     * @param obstacles Liste des obstacles
+     * @return true si le véhicule touche les obstacles sinon false
+     */
     public boolean detecCollision(Rectangle[] obstacles){
         Rectangle2D boxVoiture = getBoxVoiture();
         for(Rectangle obs : obstacles){
             if (boxVoiture.intersects(obs)){
-                return true; // renvoie true si le vehicule touche les obstacles
+                return true;
             }
         }
         return false;
     }
 
+    /**
+     * Vérifie si un obstacle est visible par le véhicule
+     * @param obstacle Rectangle représentant l'obstacle
+     * @return true si l'obstacle est visible sinon false
+     */
     public boolean estVisible(Rectangle obstacle) {
         double dx = obstacle.getCenterX() - this.x;
         double dy = obstacle.getCenterY() - this.y;
@@ -65,11 +85,18 @@ public class Vehicule {
     }
 
     // Déplacements
-    public void avancer(double distance, Rectangle[] obstacles) {
 
+    /**
+     * Avancer le véhicule
+     * @param distance Distance à parcourir
+     * @param obstacles Liste des obstacles
+     */
+    public void avancer(double distance, Rectangle[] obstacles) {
+        
         double ancienX = this.x;
         double ancienY = this.y;
 
+        this.currentSpeed = Math.abs(distance);
         double radianR = Math.toRadians(this.angleRouesAvant);
         double radian = Math.toRadians(this.angle); // Convertir l'angle en radians
 
@@ -102,20 +129,34 @@ public class Vehicule {
         }
     }
 
+    /**
+     * Reculer le véhicule
+     * @param distance Distance à parcourir
+     * @param obstacles Liste des obstacles
+     */
     public void reculer(double distance, Rectangle[] obstacles) {
         avancer(-distance, obstacles);
     }
 
+    /**
+     * Tourner le véhicule
+     * @param angle Angle de rotation du véhicule
+     */
     public void tourner(double angle) {
         this.angle = (angle + this.angle) % 360;
     }
 
-    // Nouvelle méthode : faire tourner les roues avant sans bouger la voiture
+    /**
+     * Tourner les roues avant
+     * @param deltaAngle Angle de rotation des roues
+     */
     public void tournerRouesAvant(double deltaAngle) {
         this.angleRouesAvant = Math.max(-30, Math.min(30, this.angleRouesAvant + deltaAngle));
-    }
+    } 
 
-    // Remise à zéro des roues avant
+    /**
+     * Remettre les roues avant droites (angle = 0)
+     */
     public void redresserRoues() {
         this.angleRouesAvant = 0;
     }
