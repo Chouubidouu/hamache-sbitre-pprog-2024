@@ -1,0 +1,64 @@
+\documentclass{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{minted}
+
+\title{%
+    Rapport intermédiaire 'Projet de Programmation'
+}
+
+\author{Doryan Hamache et Chaimae Sbitre}
+
+\begin{document}
+
+\section{Introduction}
+\subsection{But du projet}
+
+le But de notre projet est l'implementation d'algorithmes triviaux à non-triviaux 
+afin de pouvoir déplacer une voiture d'un point précis vers une place en épi, bataille ou créneau.
+En fonction de la vitesse de l'angle de bracage des roues et de l'environnement, pouvoir
+permettre a la voiture de se garer toute seule.
+
+\subsection{Métrique}
+
+Le succès de notre projet se base sur plusieurs points.
+On va tout d'abord observer le taux de reussite des algorithmes que nous allons implementer.
+on va mesurer le succès du projet grace au temps et la precision du stationnement et du déplacement de la voiture avec une marge en cm et un temps maximum a ne pas dépasser.
+De plus, le système devra s'adapter aux différents stationnement et avoir un objectif d'au moins 90 à 95\% de reussite.
+Enfin, il devra y avoir 0 collision durant tout le simulateur pour prouver de la reussite du projet.
+Ces indicateurs nous permettront d’évaluer objectivement la performance et la fiabilité de notre solution.
+
+\section{Implémentation}
+
+TODO
+
+\section{Jalons}
+
+\subsection{Tâches à réaliser}
+
+Les taches a réaliser pour mener a bien notre projet serait d'ameliorer l'affichage et le simulateur.
+Ce serait aussi d'implementer plusieurs autres algorithmes interessants avec des heuristiques interessantes pour pouvoir avoir un meilleur simulateur finale 
+par exemple Hybrid A* qui est contrairement a A* standard fait la même chose mais prend en compte le déplacement reel et les contraintes de mouvement du vehicule.
+
+
+\subsection{Organisation temporelle}
+TODO: Décrire l'organisation temporelle des tâches.
+
+\subsection{Tâches terminées}
+
+Durant ce début de projet nous avons déjà commencer pour implementer un début d'environnement en codant en 2D 
+les places de parking, la voiture, les obstacles et les roues ainsi que l'angle de braquage qui va avec pour une voiture normale.
+on a commencé par faire le 'Modele/View/Controler en Java afin de pouvoir pour le moment déplacer nous même la voiture 
+Avec tout cela nous avons aussi implémenter le champ de vision direct de la voiture en fonction d'un angle précis afin de pour le moment 
+faire apparaitre seulement ce que vois directement la voiture pour avoir un vrai simulateur et pour les algorithmes futur. (c'est a dire par exemple si un obstacle cache un autre obstacle la voiture verra seulement le premier obstacle)
+On a aussi implémenter comme il etait demandé de ne pas pouvoir bouger les roues a l'arrêt afin d'avoir un meilleur simulateur pour les algorithmes.
+Pour finir pour le moment, nous avons commencé a implémenter le début de l'algorithmes A* avec une heuristique standard pour débuter.
+
+
+\end{document}
