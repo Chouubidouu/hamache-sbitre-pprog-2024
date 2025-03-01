@@ -20,6 +20,9 @@ public class ParkingView extends JFrame {
     private Rectangle[] obstacles;
 
     private ParkingController controller;
+
+    // taille de chaque cellule de la grille
+    private int tailleCell = 20;
     
     public Rectangle[] getObstacles() {
         return obstacles;
@@ -46,6 +49,9 @@ public class ParkingView extends JFrame {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
+
+                // Dessiner la grille sur l'affichage
+                dessinerGrille(g2d);
 
                 // Dessiner les places de parking en créneau
                 g2d.setColor(Color.LIGHT_GRAY);
@@ -104,6 +110,20 @@ public class ParkingView extends JFrame {
                     g2d.drawRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
                     g2d.setColor(Color.RED); // Remettre la couleur rouge
                 }
+
+                int[][] grille = grillage();
+                int lignes = grille.length;
+                int colonnes = grille[0].length;
+                g2d.setColor(new Color(50, 50, 50, 200)); // Gris foncé
+                // Parcourir la grille et remplir les cases où grille[i][j] == 1
+                for (int i = 0; i < lignes; i++) {
+                    for (int j = 0; j < colonnes; j++) {
+                        if (grille[i][j] == 1) {
+                            g2d.setColor(new Color(50, 50, 50, 200)); // Gris foncé
+                            g2d.fillRect(j * tailleCell, i * tailleCell, tailleCell, tailleCell);
+                        }
+                    }
+                }
             }
         };
 
@@ -126,5 +146,40 @@ public class ParkingView extends JFrame {
     
     public void deplacements(KeyAdapter adapter) {
         super.addKeyListener(adapter);
+    }
+
+    // fonctions grilles pour les algorithmes
+    public int[][] grillage(){
+        int ligne = this.getHeight() / tailleCell;
+        int colonne = this.getWidth() / tailleCell;
+        int[][] grille = new int[ligne][colonne];
+        for(int i=0; i<ligne; i++){
+            for(int j=0; j<colonne; j++){
+                // chaque cellule qu'on regarde on la transforme sous forme de rectangle
+                Rectangle cellule = new Rectangle(j*tailleCell, i*tailleCell, tailleCell, tailleCell);
+                for(Rectangle obs : obstacles){
+                    if(cellule.intersects(obs)){
+                        grille[i][j] = 1;
+                        break;
+                    }
+                }
+            }
+        }
+        return grille;
+    }
+
+    private void dessinerGrille(Graphics2D g2d) {
+        int lignes = this.getHeight() / tailleCell;
+        int colonnes = this.getWidth() / tailleCell;
+        // Utilisation d'une couleur semi-transparente pour la grille
+        g2d.setColor(new Color(0, 0, 0, 50));
+        // Tracer les lignes horizontales
+        for (int i = 0; i <= lignes; i++) {
+            g2d.drawLine(0, i * tailleCell, colonnes * tailleCell, i * tailleCell);
+        }
+        // Tracer les lignes verticales
+        for (int j = 0; j <= colonnes; j++) {
+            g2d.drawLine(j * tailleCell, 0, j * tailleCell, lignes * tailleCell);
+        }
     }
 }
