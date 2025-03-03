@@ -8,15 +8,25 @@ import javax.swing.Timer;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import Util.AStar;
+import Util.AStar.*;
+import java.util.List;
+
 public class ParkingController {
     private ParkingView view;
     private Vehicule vehicule;
     private boolean[] keysPressed = new boolean[256]; // Stocke l'état des touches
     private Timer temps;
 
+    private List<Node> cheminPlanifie;
+    private int cheminIndex = 0;
+    private final int CELL_SIZE;
+
+
     public ParkingController(ParkingView view, Vehicule vehicule) {
         this.view = view;
         this.vehicule = vehicule;
+        this.CELL_SIZE = view.tailleCell;
         Listener();
         startTimer();
     }
@@ -26,6 +36,10 @@ public class ParkingController {
             @Override
             public void keyPressed(KeyEvent e) {
                 keysPressed[e.getKeyCode()] = true;
+                // Declencher le stationnement autonome
+                if(e.getKeyCode() == KeyEvent.VK_S){
+                    planifierChemin();
+                }
             }
             @Override
             public void keyReleased(KeyEvent e) {
@@ -41,22 +55,27 @@ public class ParkingController {
     private void majMouv(){
         boolean mouvement = false;
 
-        if(keysPressed[KeyEvent.VK_UP]) {
+        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && keysPressed[KeyEvent.VK_UP]) {
             vehicule.avancer(5,view.getObstacles());
             mouvement = true;
         }
-        if(keysPressed[KeyEvent.VK_DOWN]) {
+        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && keysPressed[KeyEvent.VK_DOWN]) {
             vehicule.reculer(5,view.getObstacles());
             mouvement = true;
         }
-        if((keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_DOWN])) {
+        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && ((keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_DOWN]))) {
             vehicule.tournerRouesAvant(-5);
             mouvement = true;
         }
-        if((keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_DOWN])) {
+        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && ((keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_DOWN]))) {
             vehicule.tournerRouesAvant(5);
             mouvement = true;
         }
+        if(cheminPlanifie != null && !cheminPlanifie.isEmpty()){
+            suivreChemin();
+            mouvement = true;
+        }
+
         if(mouvement) {
             view.repaint();
         }
@@ -70,5 +89,73 @@ public class ParkingController {
             }
         });
         temps.start();
+    }
+
+   /* private void affichergrille(int [][] grille){
+        for(int i=0; i<grille.length; i++){
+            for(int j=0; j<grille[0].length; j++){
+                System.out.print(grille[i][j] + " ");
+            }
+            System.out.println();
+        }
+    }
+    */
+
+    private void planifierChemin(){
+        int [][] grilleInt = view.grillage();
+        //affichergrille(grilleInt);
+        int lignes = grilleInt.length;
+        int colonnes = grilleInt[0].length;
+
+        boolean[][] grilleBool = new boolean[lignes][colonnes];
+        for(int i=0; i<lignes; i++){
+            for(int j=0; j<colonnes; j++){
+                grilleBool[i][j] = (grilleInt[i][j] == 1);
+            }
+        } 
+
+        int departX = (int) vehicule.getX() / CELL_SIZE;
+        int departY = (int) vehicule.getY() / CELL_SIZE;
+        int arriveeX = 120 / CELL_SIZE;
+        int arriveeY = 220 / CELL_SIZE;
+
+        List<Node> cheminPlanifie = AStar.chemin(grilleBool, departX, departY, arriveeX, arriveeY);
+        if(cheminPlanifie.isEmpty()){
+            System.out.println("Pas de chemin trouvé");
+            cheminPlanifie = null;
+        } else {
+            this.cheminPlanifie = cheminPlanifie;
+            cheminIndex = 0;
+            System.out.println("Chemin trouvé");
+        }
+    }
+
+    private void suivreChemin(){
+        if(cheminIndex >= cheminPlanifie.size()){
+            // Chemin terminé
+            cheminPlanifie = null;
+            return;
+        }
+
+        // Récupération de l'etape actuelle
+        Node etape = cheminPlanifie.get(cheminIndex);
+        // Conversion des indices de grille en coordonnés
+        int cibleX = etape.x * CELL_SIZE + CELL_SIZE / 2;
+        int cibleY = etape.y * CELL_SIZE + CELL_SIZE / 2;
+
+        // Calcul des distances
+        double dx = cibleX - vehicule.getX();
+        double dy = cibleY - vehicule.getY();
+        double distance = Math.hypot(dx, dy);
+
+        // Si le véhicule est proche de la cellule cible, passer à l'etape suivante
+        if(distance < 5){
+            cheminIndex++;
+        } else {
+            // Sinon, déplacer le véhicule lentement vers la cible
+            double angleCible = Math.toDegrees(Math.atan2(dy, dx));
+            vehicule.tourner(angleCible);
+            vehicule.avancer(2, view.getObstacles());
+        }
     }
 }

@@ -1,11 +1,11 @@
 package View;
 
-import javax.swing.*;
+import Controller.ParkingController;
+import Model.Vehicule;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
-import Model.Vehicule;
-import Controller.ParkingController;
+import javax.swing.*;
 
 public class ParkingView extends JFrame {
     
@@ -22,7 +22,7 @@ public class ParkingView extends JFrame {
     private ParkingController controller;
 
     // taille de chaque cellule de la grille
-    private int tailleCell = 20;
+    public final int tailleCell = 20;
     
     public Rectangle[] getObstacles() {
         return obstacles;
