@@ -5,6 +5,8 @@ import View.ParkingView;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import javax.swing.Timer;
+
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -116,8 +118,13 @@ public class ParkingController {
 
         int departX = (int) vehicule.getX() / CELL_SIZE;
         int departY = (int) vehicule.getY() / CELL_SIZE;
-        int arriveeX = 120 / CELL_SIZE;
-        int arriveeY = 220 / CELL_SIZE;
+
+        Rectangle parking = view.getParkingDisponible();
+        int centreX = parking.x + parking.width / 2;
+        int centreY = parking.y + parking.height / 2;
+
+        int arriveeX = centreX / CELL_SIZE;
+        int arriveeY = centreY / CELL_SIZE;
 
         List<Node> cheminPlanifie = AStar.chemin(grilleBool, departX, departY, arriveeX, arriveeY);
         if(cheminPlanifie.isEmpty()){

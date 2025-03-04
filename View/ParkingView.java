@@ -182,4 +182,9 @@ public class ParkingView extends JFrame {
             g2d.drawLine(j * tailleCell, 0, j * tailleCell, lignes * tailleCell);
         }
     }
+
+    public Rectangle getParkingDisponible() {
+        return parking1;
+    }
+
 }
