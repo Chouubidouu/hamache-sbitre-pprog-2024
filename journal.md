@@ -50,3 +50,13 @@ TODO
 [ ] Coder A* avec une heuristique simple et une grosse discrétisation de l'espace
 
 [ ] Peut-être que l'étape suivante, c'est de regarder les splines cubiques ?
+
+## 05/03/2025 Aubian
+
+Le A* marche. Mais la voiture ne se déplace pas selon le A* (il y a un bug). La visibilité et les obstacles ont été implémentés. Ils ont commencé à regarder les splines cubiques, c'est bien.
+
+[ ] Corriger votre bug
+
+[ ] Regarder comment faire des trajectoires plus naturelles (splines cubiques est une idée)
+
+[ ] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
