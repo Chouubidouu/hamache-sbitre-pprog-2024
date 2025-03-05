@@ -2,9 +2,11 @@ package View;
 
 import Controller.ParkingController;
 import Model.Vehicule;
+import Util.AStar.Node;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
+import java.util.List;
 import javax.swing.*;
 
 public class ParkingView extends JFrame {
@@ -18,6 +20,8 @@ public class ParkingView extends JFrame {
     private Rectangle parkingEpi2;
 
     private Rectangle[] obstacles;
+
+    private List<Node> cheminPlanifie;
 
     private ParkingController controller;
 
@@ -34,6 +38,11 @@ public class ParkingView extends JFrame {
        this.controller = new ParkingController(this, vehicule);
        add(panel);
        setVisible(true);
+    }
+
+     // Setter pour le chemin (à appeler depuis ParkingController)
+     public void setCheminPlanifie(List<Node> chemin) {
+        this.cheminPlanifie = chemin;
     }
 
     private void initialisationFrame() {
@@ -124,6 +133,26 @@ public class ParkingView extends JFrame {
                         }
                     }
                 }
+
+                 // Afficher le chemin de A* (en bleu)
+                 if (cheminPlanifie != null && !cheminPlanifie.isEmpty()) {
+                    g2d.setColor(Color.BLUE);
+                    // Dessiner les points du chemin
+                    for (Node n : cheminPlanifie) {
+                        int x = n.x * tailleCell + tailleCell / 4;
+                        int y = n.y * tailleCell + tailleCell / 4;
+                        g2d.fillOval(x, y, tailleCell/2, tailleCell/2);
+                    }
+                    // Relier les points par des lignes
+                    for (int i = 1; i < cheminPlanifie.size(); i++){
+                        int x1 = cheminPlanifie.get(i-1).x * tailleCell + tailleCell / 2;
+                        int y1 = cheminPlanifie.get(i-1).y * tailleCell + tailleCell / 2;
+                        int x2 = cheminPlanifie.get(i).x * tailleCell + tailleCell / 2;
+                        int y2 = cheminPlanifie.get(i).y * tailleCell + tailleCell / 2;
+                        g2d.drawLine(x1, y1, x2, y2);
+                    }
+                }
+
             }
         };
 

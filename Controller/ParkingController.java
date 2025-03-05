@@ -122,7 +122,6 @@ public class ParkingController {
         Rectangle parking = view.getParkingDisponible();
         int centreX = parking.x + parking.width / 2;
         int centreY = parking.y + parking.height / 2;
-
         int arriveeX = centreX / CELL_SIZE;
         int arriveeY = centreY / CELL_SIZE;
 
@@ -134,6 +133,7 @@ public class ParkingController {
             this.cheminPlanifie = cheminPlanifie;
             cheminIndex = 0;
             System.out.println("Chemin trouvé");
+            view.setCheminPlanifie(this.cheminPlanifie);
         }
     }
 
