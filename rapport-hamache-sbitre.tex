@@ -9,21 +9,22 @@
 \usepackage{listings}
 \usepackage{minted}
 
-\title{%
-    Rapport intermédiaire 'Projet de Programmation'
-}
-
+\title{Rapport intermédiaire \\ 'Projet de Programmation'}
 \author{Doryan Hamache et Chaimae Sbitre}
 
 \begin{document}
+\maketitle
 
 \section{Introduction}
+
 \subsection{But du projet}
 
-le But de notre projet est l'implementation d'algorithmes triviaux à non-triviaux 
-afin de pouvoir déplacer une voiture d'un point précis vers une place en épi, bataille ou créneau.
-En fonction de la vitesse de l'angle de bracage des roues et de l'environnement, pouvoir
-permettre a la voiture de se garer toute seule.
+L'objectif principal de notre projet est d'implémenter plusieurs algorithmes 
+allant des plus simples aux plus complexes pour permettre à une voiture de se déplacer d'un point précis vers une place de parking,
+que ce soit en épi, en bataille ou en créneau. 
+En fonction de la vitesse, de l'angle de braquage des roues et de l'environnement, 
+notre but est de rendre le véhicule capable de se garer de manière autonome.
+
 
 \subsection{Métrique}
 
@@ -31,12 +32,38 @@ Le succès de notre projet se base sur plusieurs points.
 On va tout d'abord observer le taux de reussite des algorithmes que nous allons implementer.
 on va mesurer le succès du projet grace au temps et la precision du stationnement et du déplacement de la voiture avec une marge en cm et un temps maximum a ne pas dépasser.
 De plus, le système devra s'adapter aux différents stationnement et avoir un objectif d'au moins 90 à 95\% de reussite.
+Évaluez la précision du véhicule à suivre la trajectoire générée par l'algorithme A* sans s'écarter des limites définies.
+Testez l'adaptabilité de l'algorithme lorsqu'il rencontre des obstacles nouveaux ou changeants en temps réel.
+Évaluez à quel point le comportement du véhicule dans le simulateur reflète le comportement d'une voiture réelle.
 Enfin, il devra y avoir 0 collision durant tout le simulateur pour prouver de la reussite du projet.
 Ces indicateurs nous permettront d’évaluer objectivement la performance et la fiabilité de notre solution.
 
 \section{Implémentation}
 
-TODO
+Le projet consiste à simuler une voiture autonome capable de se déplacer sur une grille et de se garer en utilisant l'algorithme A*.
+Ce dernier est utilisé pour générer un chemin optimal vers une place de parking.
+Le véhicule doit également s'adapter en temps réel à son environnement,
+en prenant en compte des obstacles et en ajustant sa trajectoire.
+
+\subsection{Structure du code}
+
+Le projet est structuré en plusieurs modules, chacun ayant une fonction spécifique :
+
+\begin{itemize}
+    \item \textbf{Vehicule.java :} Représente le rectangle véhicule avec ses coordonnées et la gestion du braquage des roues.
+    \item \textbf{ParkingView.java :} Interface graphique permettant de visualiser le véhicule et son environnement.
+    \item \textbf{ParkingController.java :} Gère les interactions et la simulation, et coordonne les autres modules.
+    \item \textbf{AStar.java :} Implémente l'algorithme A* pour calculer la trajectoire optimale vers la place de parking.
+\end{itemize}
+
+\subsection{Technologies utilisées}
+
+\begin{itemize}
+    \item \textbf{Langage :} Java
+    \item \textbf{Interface graphique :} Java Swing
+    \item \textbf{Algorithmes :} A* et, dans le futur, Hybrid A* pour des heuristiques plus adaptées.
+    \item \textbf{Modélisation physique :} Prise en compte du rayon de braquage et de la vitesse du véhicule.
+\end{itemize}
 
 \section{Jalons}
 
@@ -46,13 +73,20 @@ Les taches a réaliser pour mener a bien notre projet serait d'ameliorer l'affic
 Ce serait aussi d'implementer plusieurs autres algorithmes interessants avec des heuristiques interessantes pour pouvoir avoir un meilleur simulateur finale 
 par exemple Hybrid A* qui est contrairement a A* standard fait la même chose mais prend en compte le déplacement reel et les contraintes de mouvement du vehicule.
 
-
 \subsection{Organisation temporelle}
-TODO: Décrire l'organisation temporelle des tâches.
+
+En prioritée pour le prochain rendez-vous : nous allons améliorer l'affichage et le simulateur pour avoir un meilleur rendu et une meilleur visualisation de ce qui se passe.
+Nous devons resoudre le problême de l'afffichage de la voiture.
+ensuite pour les taches suivantes nous devons mettre en place le dinamisme de l'algorithme pour pouvoir le mettre à jour en fonction de la visibilité 
+du vehicule et des obstacles.
+implémentez les splines cubiques ou autre dans le même thème pour pouvoir avoir des angles de braquage plus réalistes et plus naturelles.
+pour les dernieres semaines trouver d'autres heuristiques intéréssantes et d'autres algorithmes pour pouvoir comparer et avoir un meilleur simulateur.
+Avec ceci améliorer toutes les parties du code pour avoir un code propre et lisible et améliorer l'affichage graphique pour un rendu plus agréable.
+Enfin pour finir le projet nous devons faire des tests pour voir si notre simulateur est réaliste et si il est capable de se garer dans toutes les situations.
 
 \subsection{Tâches terminées}
 
-Durant ce début de projet nous avons déjà commencer pour implementer un début d'environnement en codant en 2D 
+Durant ce début de projet nous avons déjà commencé par implementer un début d'environnement en codant en 2D 
 les places de parking, la voiture, les obstacles et les roues ainsi que l'angle de braquage qui va avec pour une voiture normale.
 on a commencé par faire le 'Modele/View/Controler en Java afin de pouvoir pour le moment déplacer nous même la voiture 
 Avec tout cela nous avons aussi implémenter le champ de vision direct de la voiture en fonction d'un angle précis afin de pour le moment 
