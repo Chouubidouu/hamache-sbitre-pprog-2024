@@ -155,8 +155,10 @@ public class ParkingController {
         double dy = cibleY - vehicule.getY();
         double distance = Math.hypot(dx, dy);
 
+        vehicule.avancer(0.2 * CELL_SIZE, view.getObstacles());
+
         // Si le véhicule est proche de la cellule cible, passer à l'etape suivante
-        if(distance < 5){
+        /*if(distance < 5){
             cheminIndex++;
         } else {
             // Sinon, déplacer le véhicule lentement vers la cible
@@ -164,5 +166,6 @@ public class ParkingController {
             vehicule.tourner(angleCible);
             vehicule.avancer(2, view.getObstacles());
         }
+            */
     }
 }
