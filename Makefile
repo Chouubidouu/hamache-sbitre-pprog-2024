@@ -19,7 +19,7 @@ all: $(PDF)
 
 $(PDF): $(TEXFILE)
 	$(LATEX) $(TEXFILE)
-	$(LATEX) $(TEXFILE) # Si nécessaire, une deuxième passe est effectuée pour mettre à jour les références
+	$(LATEX) $(TEXFILE) 
 
 # Règle de nettoyage
 clean:
