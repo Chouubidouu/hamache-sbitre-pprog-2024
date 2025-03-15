@@ -8,8 +8,8 @@
 \usepackage{hyperref}
 \usepackage{listings}
 \usepackage{minted}
-\usepackage{graphicx}
 \usepackage{pgfgantt}
+\usepackage{microtype}
 \usepackage[utf8]{inputenc}
 \usepackage{array}
 
@@ -24,6 +24,7 @@
 
 
 \subsection{But du projet}
+\sloppy
 
 L'objectif principal de notre projet est d'implémenter plusieurs algorithmes 
 allant des plus simples aux plus complexes pour permettre à une voiture de se déplacer d'un point précis vers une place de parking,
@@ -32,37 +33,41 @@ notre but est de rendre le véhicule capable de se garer de manière autonome.
 
 
 \subsection{Métrique}
+\sloppy
 
-Le succès de notre projet se base sur plusieurs points.
-On va tout d'abord observer le taux de réussite des algorithmes que nous allons implémenter.
-on va mesurer le succès du projet grâce au temps et la précision du stationnement et du déplacement de la voiture avec une marge en cm et un temps maximum a ne pas dépasser.
-De plus, le système devra s'adapter aux différents stationnement et avoir un objectif d'au moins 90 à 95\% de réussite.
-Évaluez la précision du véhicule à suivre la trajectoire générée par l'algorithme A* sans s'écarter des limites définies. Testez l'adaptabilité de l'algorithme lorsqu'il rencontre des obstacles nouveaux ou changeants en temps réel.
-Évaluez à quel point le comportement du véhicule dans le simulateur reflète le comportement d'une voiture réelle.
-Enfin, il devra y avoir 0 collision durant tout le simulateur pour prouver de la réussite du projet.
+Le succès de notre projet repose sur plusieurs points.
+Tout d'abord, nous allons observer le taux de réussite des algorithmes que nous allons implémenter.
+Nous allons mesurer le succès du projet grâce au temps et la précision du stationnement et du déplacement de la voiture avec une marge en cm et un temps maximum à ne pas dépasser.
+De plus, le système devra s'adapter aux différents types de stationnement et avoir un objectif d'au moins 90 à 95\% de réussite.
+Nous évaluerons la précision du véhicule dans sa capacité à suivre la trajectoire générée par l'algorithme A* sans s'écarter des limites définies. Nous testerons l'adaptabilité de l'algorithme lorsqu'il rencontre des obstacles nouveaux ou changeants en temps réel.
+Nous analyserons également dans quelle mesure le comportement du véhicule dans le simulateur reflète le comportement d'une voiture réelle.
+Enfin, aucune collision ne devra se produire dans tout le simulateur pour prouver la réussite du projet.
 Ces indicateurs nous permettront d’évaluer objectivement la performance et la fiabilité de notre solution.
 
+
 \section{Implémentation}
+\sloppy
 
 Le projet consiste à simuler une voiture autonome capable de se déplacer sur une grille et de se garer en utilisant l'algorithme A*.
 Ce dernier est utilisé pour générer un chemin optimal vers une place de parking.
 Le véhicule doit également s'adapter en temps réel à son environnement,
-en prenant en compte des obstacles et en ajustant sa trajectoire.
+en prenant en compte les obstacles et en ajustant sa trajectoire.
 
 
 \subsection{Structure du code}
+\sloppy
 
 Le projet est structuré en plusieurs modules, chacun ayant une fonction spécifique :
 
 \begin{itemize}
-    	\item \textbf{Vehicule.java :} Représente le rectangle véhicule avec ses coordonnées et la gestion du braquage des roues.
-    	\item \textbf{ParkingView.java :} Interface graphique permettant de visualiser le véhicule et son environnement.
-    	\item \textbf{ParkingController.java :} Gère les interactions et la simulation, et coordonne les autres modules.
-   	\item \textbf{AStar.java :} Implémente l'algorithme A* pour calculer la trajectoire optimale vers la place de parking.
+    	\item \textbf{Vehicule.java :} Représente le rectangle véhicule avec ses coordonnées et la gestion du braquage des roues. (Model)
+    	\item \textbf{ParkingView.java :} Interface graphique permettant de visualiser le véhicule et son environnement. (View)
+    	\item \textbf{ParkingController.java :} Gère les interactions et la simulation, et coordonne les autres modules. (Controller)
+   	\item \textbf{AStar.java :} Implémente l'algorithme A* pour calculer la trajectoire optimale vers la place de parking. (Utils)
 \end{itemize}
 
 
-\begin{figure}[H]
+\begin{figure}
 	\centering
 	\includegraphics[width=0.5\textwidth, height=5cm]{projet.png}
 	\caption{visuel du simulateur}
@@ -81,18 +86,21 @@ Le projet est structuré en plusieurs modules, chacun ayant une fonction spécif
 \section{Jalons}
 
 \subsection{Tâches à réaliser}
+\sloppy
 
-Les taches a réaliser pour mener a bien notre projet serait d'améliorer l'affichage et le simulateur. Ce serait aussi d'implémenter plusieurs autres algorithmes interessants avec des heuristiques interessantes pour pouvoir avoir un meilleur simulateur finale 
-par exemple Hybrid A* qui est contrairement a A* standard fait la même chose mais prend en compte le déplacement réel et les contraintes de mouvement du véhicule.
+Les tâches à réaliser pour mener à bien notre projet seraient d'améliorer l'affichage et le simulateur.
+Il s'agirait aussi d'implémenter plusieurs autres algorithmes intéressants avec des heuristiques pertinentes 
+afin d'obtenir un meilleur simulateur final. Par exemple, l'algorithme Hybrid A* qui contrairement à A* standard 
+fait la même tâche mais en prenant en compte le déplacement réel et les contraintes de mouvement du véhicule.
 
 
-\section*{Organisation du projet (Mars - Mai 2025)}
+\section{Organisation du projet (Mars - Mai 2025)}
 
 \begin{center}
 	\centering
 	
 \renewcommand{\arraystretch}{1.8}
-\begin{tabular}{|p{6cm}|c|c|c|c|c|c|c|c|c|c|c|c|}
+\begin{tabular}{|m{5cm}|c|c|c|c|c|c|c|c|c|c|c|c|}
 \hline
 \textbf{Tâches} & \multicolumn{4}{c|}{\textbf{Mars 2025}} & \multicolumn{4}{c|}{\textbf{Avril 2025}} & \multicolumn{4}{c|}{\textbf{Mai 2025}} \\
 \hline
@@ -100,17 +108,17 @@ par exemple Hybrid A* qui est contrairement a A* standard fait la même chose ma
 \hline
 Régler le bug de la voiture & $\bullet$ & $\bullet$ & $\bullet$ & & & & & & & & & \\
 \hline
-Voir algorithme dynamique (vision et déplacement naturel) & & $\bullet$ & $\bullet$ & & & & & & & & & \\
+algorithme dynamique (vision et déplacement naturel) & & $\bullet$ & $\bullet$ & & & & & & & & & \\
 \hline
 Implémenter les splines cubiques & & & & $\bullet$ & $\bullet$ & $\bullet$ & & & & & & \\
 \hline
 Rechercher la meilleure place & & & & & & $\bullet$ & & & & & & \\
 \hline
-Permettre de gérer la vitesse + voir les algorithmes de stationnement & & & & & & & $\bullet$ & & & & & \\
+Permettre de gérer la vitesse + voir \newline les algorithmes de stationnement & & & & & & & $\bullet$ & & & & & \\
 \hline
-implementer des algorithmes pour faire garer la voiture & & & & & & & & $\bullet$ & $\bullet$ & $\bullet$ & & \\
+implementer des algorithmes \newline pour faire garer la voiture & & & & & & & & $\bullet$ & $\bullet$ & $\bullet$ & & \\
 \hline
-Améliorer l'affichage et régler les derniers problèmes & & & & & & & & & & & $\bullet$ & $\bullet$ \\
+Améliorer l'affichage et \newline régler les derniers problèmes & & & & & & & & & & & $\bullet$ & $\bullet$\\
 \hline
 \end{tabular}
 \end{center}
@@ -118,6 +126,7 @@ Améliorer l'affichage et régler les derniers problèmes & & & & & & & & & & & 
 \medskip
 
 \subsection{Tâches terminées}
+\sloppy
 
 À ce jour, nous avons déjà implémenté les bases du simulateur en 2D avec les places de parking, le véhicule, les obstacles, ainsi que le contrôle réaliste du braquage des roues. 
 Un modèle MVC en Java a été mis en place pour manipuler la voiture manuellement. Le champ de vision réaliste du véhicule a également été développé, permettant au simulateur d'afficher uniquement les objets visibles directement par la voiture. Enfin, un début d'implémentation de l'algorithme A* avec une heuristique standard est opérationnel.
