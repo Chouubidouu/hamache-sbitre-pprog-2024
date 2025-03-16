@@ -38,6 +38,10 @@ public class Vehicule {
     public void setAngleRouesAvant(double a){ this.angleRouesAvant = a; }
     public void setCurrentSpeed(double s){ this.currentSpeed = s; }
 
+    public void setPosition(double x, double y){
+        this.x = x;
+        this.y = y;
+    }
 
     /**
      * Calcule la zone englobante du véhicule après
