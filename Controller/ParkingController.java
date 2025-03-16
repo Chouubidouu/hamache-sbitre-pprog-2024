@@ -143,29 +143,34 @@ public class ParkingController {
             cheminPlanifie = null;
             return;
         }
-
-        // Récupération de l'etape actuelle
+    
+        // Récupération de l'étape actuelle
         Node etape = cheminPlanifie.get(cheminIndex);
-        // Conversion des indices de grille en coordonnés
+        // Conversion des indices de grille en coordonnées
         int cibleX = etape.x * CELL_SIZE + CELL_SIZE / 2;
         int cibleY = etape.y * CELL_SIZE + CELL_SIZE / 2;
-
+    
         // Calcul des distances
         double dx = cibleX - vehicule.getX();
         double dy = cibleY - vehicule.getY();
         double distance = Math.hypot(dx, dy);
-
-        vehicule.avancer(0.2 * CELL_SIZE, view.getObstacles());
-
-        // Si le véhicule est proche de la cellule cible, passer à l'etape suivante
-        /*if(distance < 5){
+    
+        // Si le véhicule est proche de la cellule cible, passer à l'étape suivante
+        if(distance < 5){
             cheminIndex++;
         } else {
-            // Sinon, déplacer le véhicule lentement vers la cible
-            double angleCible = Math.toDegrees(Math.atan2(dy, dx));
-            vehicule.tourner(angleCible);
-            vehicule.avancer(2, view.getObstacles());
+            // Déplacer le véhicule directement vers la cible
+            double stepX = dx / distance;
+            double stepY = dy / distance;
+            double newX = vehicule.getX() + stepX;
+            double newY = vehicule.getY() + stepY;
+
+            // Vérifier les collisions avec les obstacles
+            vehicule.setPosition(newX, newY);
+            if(vehicule.detecCollision(view.getObstacles())){
+                // Annuler le déplacement en cas de collision
+                vehicule.setPosition(vehicule.getX() - stepX, vehicule.getY() - stepY);
+            }
         }
-            */
     }
 }
