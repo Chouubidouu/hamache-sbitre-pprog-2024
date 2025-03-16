@@ -27,6 +27,7 @@ public class Vehicule {
     // Getters
     public double getX(){ return this.x; }
     public double getY(){ return this.y; }
+    public int getLongueur(){ return this.largeur; }
     public double getAngle(){ return this.angle; }
     public double getAngleRouesAvant(){ return this.angleRouesAvant; }
     public double getCurrentSpeed(){ return this.currentSpeed; }
@@ -146,9 +147,14 @@ public class Vehicule {
      * Tourner le véhicule
      * @param angle Angle de rotation du véhicule
      */
-    public void tourner(double angle) {
+    public void tournerMan(double angle) {
         this.angle = (angle + this.angle) % 360;
     }
+
+    public void tourner(double angle) {
+        this.angle = angle % 360;
+    }
+
 
     /**
      * Tourner les roues avant

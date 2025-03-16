@@ -13,6 +13,7 @@ import java.awt.event.ActionListener;
 import Util.AStar;
 import Util.AStar.*;
 import java.util.List;
+import java.util.ArrayList;
 
 public class ParkingController {
     private ParkingView view;
@@ -41,6 +42,11 @@ public class ParkingController {
                 // Declencher le stationnement autonome
                 if(e.getKeyCode() == KeyEvent.VK_S){
                     planifierChemin();
+                }
+
+                // Lancer la définition du chemin manuel avec la touche C
+                if(e.getKeyCode() == KeyEvent.VK_C){
+                    //chemin();
                 }
             }
             @Override
@@ -115,9 +121,15 @@ public class ParkingController {
                 grilleBool[i][j] = (grilleInt[i][j] == 1);
             }
         } 
+        double decalage = vehicule.getLongueur() / 2.0;
+        double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
+        double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
 
-        int departX = (int) vehicule.getX() / CELL_SIZE;
-        int departY = (int) vehicule.getY() / CELL_SIZE;
+        int departX = (int)(frontX / CELL_SIZE);
+        int departY = (int)(frontY / CELL_SIZE);
+        
+        // int departX = (int) vehicule.getX() / CELL_SIZE;
+        // int departY = (int) vehicule.getY() / CELL_SIZE;
 
         Rectangle parking = view.getParkingDisponible();
         int centreX = parking.x + parking.width / 2;
@@ -138,39 +150,61 @@ public class ParkingController {
     }
 
     private void suivreChemin(){
-        if(cheminIndex >= cheminPlanifie.size()){
-            // Chemin terminé
+        if(cheminIndex >= cheminPlanifie.size()){            // Chemin terminé
             cheminPlanifie = null;
             return;
         }
-    
-        // Récupération de l'étape actuelle
+        
+        // Récupération de la cellule cible et conversion en coordonnées (centre)
         Node etape = cheminPlanifie.get(cheminIndex);
         // Conversion des indices de grille en coordonnées
         int cibleX = etape.x * CELL_SIZE + CELL_SIZE / 2;
         int cibleY = etape.y * CELL_SIZE + CELL_SIZE / 2;
-    
-        // Calcul des distances
+        
+        // Calcul du vecteur vers le centre de la cellule et de la distance
         double dx = cibleX - vehicule.getX();
         double dy = cibleY - vehicule.getY();
         double distance = Math.hypot(dx, dy);
-    
-        // Si le véhicule est proche de la cellule cible, passer à l'étape suivante
+        
+        // Calcul de l'angle désiré (direction vers le centre de la cellule)
+        double targetAngle = Math.toDegrees(Math.atan2(dy, dx));
+        double currentAngle = vehicule.getAngle();
+        // Normalisation de la différence entre -180° et 180°
+        double angleDiff = ((targetAngle - currentAngle + 180) % 360) - 180;
+        
+        // Gestion de la rotation pour un virage (par exemple de 90°)
+        double toleranceAngle = 3; // tolérance d'alignement en degrés
+        if(Math.abs(angleDiff) > toleranceAngle){
+            // Rotation incrémentale
+            double rotationStep = 5; // rotation de 5° par tick (ajustable)
+            if(angleDiff > 0){
+                currentAngle += Math.min(rotationStep, angleDiff);
+            } else {
+                currentAngle -= Math.min(rotationStep, Math.abs(angleDiff));
+            }
+            vehicule.tourner(currentAngle);
+            // On attend que le véhicule soit bien orienté avant d'avancer
+            return;
+        }
+        
+        // Une fois orienté correctement (même si cela nécessite un virage de 90°), on avance vers le centre de la cellule
         if(distance < 5){
+            // La position est considérée comme alignée sur la cellule
+            vehicule.setPosition(cibleX, cibleY);
             cheminIndex++;
         } else {
-            // Déplacer le véhicule directement vers la cible
-            double stepX = dx / distance;
-            double stepY = dy / distance;
-            double newX = vehicule.getX() + stepX;
-            double newY = vehicule.getY() + stepY;
-
-            // Vérifier les collisions avec les obstacles
+            double step = Math.min(2, distance); // déplacement progressif (2 pixels max par tick)
+            double newX = vehicule.getX() + step * Math.cos(Math.toRadians(vehicule.getAngle()));
+            double newY = vehicule.getY() + step * Math.sin(Math.toRadians(vehicule.getAngle()));
             vehicule.setPosition(newX, newY);
             if(vehicule.detecCollision(view.getObstacles())){
                 // Annuler le déplacement en cas de collision
-                vehicule.setPosition(vehicule.getX() - stepX, vehicule.getY() - stepY);
+                vehicule.setPosition(vehicule.getX() - step * Math.cos(Math.toRadians(vehicule.getAngle())),
+                                      vehicule.getY() - step * Math.sin(Math.toRadians(vehicule.getAngle())));
             }
         }
     }
+
+    
+
 }
