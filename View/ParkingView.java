@@ -6,6 +6,7 @@ import Util.AStar.Node;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
 import java.util.List;
 import javax.swing.*;
 
@@ -22,6 +23,7 @@ public class ParkingView extends JFrame {
     private Rectangle[] obstacles;
 
     private List<Node> cheminPlanifie;
+    private List<java.awt.geom.Point2D.Double> pathS;
 
     private ParkingController controller;
 
@@ -134,8 +136,23 @@ public class ParkingView extends JFrame {
                     }
                 }
 
-                 // Afficher le chemin de A* (en bleu)
-                 if (cheminPlanifie != null && !cheminPlanifie.isEmpty()) {
+                // Afficher le chemin de Spline (en vert)
+                if(pathS != null && !pathS.isEmpty()) {
+                    g2d.setColor(Color.GREEN);
+                    for (Point2D.Double p : pathS) {
+                        int x = (int) p.getX() - tailleCell / 4;
+                        int y = (int) p.getY() - tailleCell / 4;
+                        g2d.fillOval(x, y, tailleCell/2, tailleCell/2);
+                    }
+                    // Relier les points par des lignes
+                    for (int i = 1; i < pathS.size(); i++) {
+                        int x1 = (int) pathS.get(i-1).getX();
+                        int y1 = (int) pathS.get(i-1).getY();
+                        int x2 = (int) pathS.get(i).getX();
+                        int y2 = (int) pathS.get(i).getY();
+                        g2d.drawLine(x1, y1, x2, y2);
+                    }
+                }else if (cheminPlanifie != null && !cheminPlanifie.isEmpty()) {  // Afficher le chemin de A* (en bleu)
                     g2d.setColor(Color.BLUE);
                     // Dessiner les points du chemin
                     for (Node n : cheminPlanifie) {
@@ -214,6 +231,11 @@ public class ParkingView extends JFrame {
 
     public Rectangle getParkingDisponible() {
         return parking1;
+    }
+
+    public void setCheminPlanifieS(List<Point2D.Double> chemin) {
+        this.pathS = chemin;
+        repaint();
     }
 
 }

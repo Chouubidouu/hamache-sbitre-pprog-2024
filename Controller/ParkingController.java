@@ -4,6 +4,8 @@ import Model.Vehicule;
 import View.ParkingView;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.geom.Point2D;
+
 import javax.swing.Timer;
 
 import java.awt.Rectangle;
@@ -12,8 +14,11 @@ import java.awt.event.ActionListener;
 
 import Util.AStar;
 import Util.AStar.*;
-import java.util.List;
+import Util.CatmullRoomSpline;
+
 import java.util.ArrayList;
+import java.util.List;
+import javax.swing.AbstractAction;
 
 public class ParkingController {
     private ParkingView view;
@@ -40,15 +45,16 @@ public class ParkingController {
             public void keyPressed(KeyEvent e) {
                 keysPressed[e.getKeyCode()] = true;
                 // Declencher le stationnement autonome
-                if(e.getKeyCode() == KeyEvent.VK_S){
+                if(e.getKeyCode() == KeyEvent.VK_A){
                     planifierChemin();
                 }
 
-                // Lancer la définition du chemin manuel avec la touche C
-                if(e.getKeyCode() == KeyEvent.VK_C){
-                    //chemin();
+                // Stopper le stationnement autonome
+                if(e.getKeyCode() == KeyEvent.VK_S){
+                    stopAutonomie();
                 }
             }
+
             @Override
             public void keyReleased(KeyEvent e) {
                 keysPressed[e.getKeyCode()] = false;
@@ -89,6 +95,14 @@ public class ParkingController {
         }
     }
 
+    private void stopAutonomie(){
+        if(temps != null && temps.isRunning()){
+            temps.stop();
+        }
+        cheminPlanifie = null;
+        System.out.println("Arrêt de l'autonomie");
+    }
+
     private void startTimer() {
         temps = new Timer(20, new ActionListener() {
             @Override
@@ -111,7 +125,6 @@ public class ParkingController {
 
     private void planifierChemin(){
         int [][] grilleInt = view.grillage();
-        //affichergrille(grilleInt);
         int lignes = grilleInt.length;
         int colonnes = grilleInt[0].length;
 
@@ -121,15 +134,13 @@ public class ParkingController {
                 grilleBool[i][j] = (grilleInt[i][j] == 1);
             }
         } 
+
         double decalage = vehicule.getLongueur() / 2.0;
         double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
         double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
 
         int departX = (int)(frontX / CELL_SIZE);
         int departY = (int)(frontY / CELL_SIZE);
-        
-        // int departX = (int) vehicule.getX() / CELL_SIZE;
-        // int departY = (int) vehicule.getY() / CELL_SIZE;
 
         Rectangle parking = view.getParkingDisponible();
         int centreX = parking.x + parking.width / 2;
@@ -142,15 +153,36 @@ public class ParkingController {
             System.out.println("Pas de chemin trouvé");
             cheminPlanifie = null;
         } else {
-            this.cheminPlanifie = cheminPlanifie;
+            // Conversion des nœuds de grille en points (coordonnées en pixels)
+            List<java.awt.geom.Point2D.Double> rawPath = new ArrayList<>();
+            for(Node node : cheminPlanifie) {
+                double x = node.x * CELL_SIZE + CELL_SIZE/2.0;
+                double y = node.y * CELL_SIZE + CELL_SIZE/2.0;
+                rawPath.add(new Point2D.Double(x, y));
+            }
+            // Utilisation des splines Catmull-Rom pour lisser le chemin
+            // On choisit par exemple 10 points interpolés par segment
+            List<Point2D.Double> smoothPath = CatmullRoomSpline.interpolation(rawPath, 10);
+            // Vous pourriez stocker smoothPath à la place de cheminPlanifie ou l'afficher via votre vue
+            view.setCheminPlanifieS(smoothPath);
+            this.cheminPlanifie = cheminPlanifie; // Conservez l'original si besoin pour un suivi en grille
+            cheminIndex = 0;
+            System.out.println("Chemin trouvé (lissé)");
+            /*this.cheminPlanifie = cheminPlanifie;
             cheminIndex = 0;
             System.out.println("Chemin trouvé");
-            view.setCheminPlanifie(this.cheminPlanifie);
+            view.setCheminPlanifie(this.cheminPlanifie);*/
+        }
+
+        // Relancer le Timer s'il n'est pas en cours d'exécution
+        if(temps == null || !temps.isRunning()){
+            startTimer();
         }
     }
 
+
     private void suivreChemin(){
-        if(cheminIndex >= cheminPlanifie.size()){            // Chemin terminé
+        if(cheminIndex >= cheminPlanifie.size()){ // Chemin terminé
             cheminPlanifie = null;
             return;
         }
