@@ -47,8 +47,8 @@ public class AStar{
         Node depart = new Node(debutX, debutY);
         Node arrivee = new Node(arriveeX, arriveeY);
 
-        int largeur = grille.length;
-        int hauteur = grille[0].length;
+        int nbRows = grille.length;          // Nombre de lignes (y)
+        int nbCols = grille[0].length; 
 
         PriorityQueue<Node> ouvert = new PriorityQueue<>(Comparator.comparingDouble(n -> n.f)); // trier par f croissant
         HashSet<Node> ferme = new HashSet<>();
@@ -71,20 +71,21 @@ public class AStar{
             }
             ferme.add(courant);
             
-            // Deplacement en 4 directions
+            // Déplacement en 4 directions
             int [][] directions = {{0,1}, {1,0}, {0,-1}, {-1,0}};
             for(int [] d : directions){
-                int x = courant.x + d[0];
-                int y = courant.y + d[1];
-
-                if(x < 0 || x >= largeur || y < 0 || y >= hauteur) continue; // Hors de la grille 
-                if( grille[x][y]) continue; // Obstacle
-
-                Node voisin = new Node(x,y);
+                int newX = courant.x + d[0];
+                int newY = courant.y + d[1];
+                
+                // Vérification : newX correspond à la colonne, newY à la ligne
+                if(newX < 0 || newX >= nbCols || newY < 0 || newY >= nbRows) continue; // Hors de la grille
+                if(grille[newY][newX]) continue; // Obstacle
+                
+                Node voisin = new Node(newX, newY);
                 if(ferme.contains(voisin)) continue;
-
-                double cout = courant.g +1; // cout uniforme entre les cellules
-                boolean dejaOuvert = ouvert.contains(voisin); // est ce que le voisin est deja present avec un meillru cout
+                
+                double cout = courant.g + 1; // coût uniforme entre les cellules
+                boolean dejaOuvert = ouvert.contains(voisin);
                 if(!dejaOuvert || cout < voisin.g){
                     voisin.g = cout;
                     voisin.h = heuristique(voisin, arrivee);

@@ -113,18 +113,19 @@ public class ParkingController {
         temps.start();
     }
 
-   /* private void affichergrille(int [][] grille){
+    /*private void affichergrille(int [][] grille){
         for(int i=0; i<grille.length; i++){
             for(int j=0; j<grille[0].length; j++){
                 System.out.print(grille[i][j] + " ");
             }
             System.out.println();
         }
-    }
-    */
+    }*/
+    
 
     private void planifierChemin(){
         int [][] grilleInt = view.grillage();
+        //affichergrille(grilleInt);
         int lignes = grilleInt.length;
         int colonnes = grilleInt[0].length;
 
@@ -153,8 +154,9 @@ public class ParkingController {
             System.out.println("Pas de chemin trouvé");
             cheminPlanifie = null;
         } else {
+            /* 
             // Conversion des nœuds de grille en points (coordonnées en pixels)
-            List<java.awt.geom.Point2D.Double> rawPath = new ArrayList<>();
+            List<Point2D.Double> rawPath = new ArrayList<>();
             for(Node node : cheminPlanifie) {
                 double x = node.x * CELL_SIZE + CELL_SIZE/2.0;
                 double y = node.y * CELL_SIZE + CELL_SIZE/2.0;
@@ -168,10 +170,12 @@ public class ParkingController {
             this.cheminPlanifie = cheminPlanifie; // Conservez l'original si besoin pour un suivi en grille
             cheminIndex = 0;
             System.out.println("Chemin trouvé (lissé)");
-            /*this.cheminPlanifie = cheminPlanifie;
+            */
+
+            this.cheminPlanifie = cheminPlanifie;
             cheminIndex = 0;
             System.out.println("Chemin trouvé");
-            view.setCheminPlanifie(this.cheminPlanifie);*/
+            view.setCheminPlanifie(this.cheminPlanifie);
         }
 
         // Relancer le Timer s'il n'est pas en cours d'exécution
@@ -232,7 +236,7 @@ public class ParkingController {
             if(vehicule.detecCollision(view.getObstacles())){
                 // Annuler le déplacement en cas de collision
                 vehicule.setPosition(vehicule.getX() - step * Math.cos(Math.toRadians(vehicule.getAngle())),
-                                      vehicule.getY() - step * Math.sin(Math.toRadians(vehicule.getAngle())));
+                                    vehicule.getY() - step * Math.sin(Math.toRadians(vehicule.getAngle())));
             }
         }
     }
