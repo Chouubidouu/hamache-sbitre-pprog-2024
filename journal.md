@@ -60,3 +60,5 @@ Le A* marche. Mais la voiture ne se déplace pas selon le A* (il y a un bug). La
 [ ] Regarder comment faire des trajectoires plus naturelles (splines cubiques est une idée)
 
 [ ] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
+
+## 19/03/2025
