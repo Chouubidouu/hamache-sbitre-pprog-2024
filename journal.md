@@ -61,4 +61,15 @@ Le A* marche. Mais la voiture ne se déplace pas selon le A* (il y a un bug). La
 
 [ ] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
 
-## 19/03/2025
+## 19/03/2025 Aubian
+
+DONE
+[X] Bug corrigé
+
+Vous vous êtes renseignés sur les splines cubiques. Problème : c'est très lent parce qu'il faut recalculer plein de tangentes. Mais apparemment, il existe catmul qui fait ceci bien. Ils ont commencé à l'implémenter.
+
+[ ] finir d'implémenter catmul
+[ ] modifier les obstacles pour que les voitures doivent serpenter au milieu
+[ ] modifier le A* pour éviter les collisions
+[ ] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
+[ ] se débrouiller pour que quand on appuie sur s, l'utilisateur reprenne le contrôle.
