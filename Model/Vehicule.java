@@ -63,10 +63,30 @@ public class Vehicule {
      * @param obstacles Liste des obstacles
      * @return true si le véhicule touche les obstacles sinon false
      */
-    public boolean detecCollision(Rectangle[] obstacles){
+    public boolean detecCollision(Rectangle[] obstacles) {
+        // Récupérer la zone englobante de la voiture
         Rectangle2D boxVoiture = getBoxVoiture();
-        for(Rectangle obs : obstacles){
-            if (boxVoiture.intersects(obs)){
+
+        // Ajuster les dimensions de la voiture pour inclure une marge de sécurité
+        Rectangle2D adjustedBoxVoiture = new Rectangle2D.Double(
+            boxVoiture.getX() + 2, // Réduction de 2 pixels sur les bords gauche
+            boxVoiture.getY() + 2, // Réduction de 2 pixels sur les bords haut
+            boxVoiture.getWidth() - 4, // Réduction de 4 pixels sur la largeur totale
+            boxVoiture.getHeight() - 4 // Réduction de 4 pixels sur la hauteur totale
+        );
+
+        // Vérifier les collisions avec les obstacles
+        for (Rectangle obs : obstacles) {
+            // Ajuster les dimensions de l'obstacle pour inclure une marge de sécurité
+            Rectangle2D adjustedObstacle = new Rectangle2D.Double(
+                obs.getX() + 2, // Réduction de 2 pixels sur les bords gauche
+                obs.getY() + 2, // Réduction de 2 pixels sur les bords haut
+                obs.getWidth() - 4, // Réduction de 4 pixels sur la largeur totale
+                obs.getHeight() - 4 // Réduction de 4 pixels sur la hauteur totale
+            );
+
+            // Vérifier si la voiture intersecte l'obstacle ajusté
+            if (adjustedBoxVoiture.intersects(adjustedObstacle)) {
                 return true;
             }
         }

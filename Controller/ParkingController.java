@@ -154,7 +154,7 @@ public class ParkingController {
             System.out.println("Pas de chemin trouvé");
             cheminPlanifie = null;
         } else {
-            /* 
+            
             // Conversion des nœuds de grille en points (coordonnées en pixels)
             List<Point2D.Double> rawPath = new ArrayList<>();
             for(Node node : cheminPlanifie) {
@@ -170,12 +170,12 @@ public class ParkingController {
             this.cheminPlanifie = cheminPlanifie; // Conservez l'original si besoin pour un suivi en grille
             cheminIndex = 0;
             System.out.println("Chemin trouvé (lissé)");
-            */
-
+            
+            /* 
             this.cheminPlanifie = cheminPlanifie;
             cheminIndex = 0;
             System.out.println("Chemin trouvé");
-            view.setCheminPlanifie(this.cheminPlanifie);
+            view.setCheminPlanifie(this.cheminPlanifie);*/
         }
 
         // Relancer le Timer s'il n'est pas en cours d'exécution

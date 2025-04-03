@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.*;
 
@@ -19,8 +20,14 @@ public class ParkingView extends JFrame {
     private Rectangle parking3;
     private Rectangle parkingEpi1;
     private Rectangle parkingEpi2;
+    private Rectangle parkingEpi3;
+    private Rectangle parkingEpi4;
+    private Rectangle parking4;
+    // Obstacle
+
 
     private Rectangle[] obstacles;
+    private Rectangle[] placesDeParking;
 
     private List<Node> cheminPlanifie;
     private List<java.awt.geom.Point2D.Double> pathS;
@@ -49,7 +56,7 @@ public class ParkingView extends JFrame {
 
     private void initialisationFrame() {
         setTitle("Simulateur Parking");
-        setSize(600,600);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
     }
@@ -64,44 +71,42 @@ public class ParkingView extends JFrame {
                 // Dessiner la grille sur l'affichage
                 dessinerGrille(g2d);
 
-                // Dessiner les places de parking en créneau
-                g2d.setColor(Color.LIGHT_GRAY);
-                g2d.fillRect(parking1.x, parking1.y, parking1.width, parking1.height);
-                g2d.fillRect(parking2.x, parking2.y, parking2.width, parking2.height);
-                g2d.fillRect(parking3.x, parking3.y, parking3.width, parking3.height);
-
-                // Dessiner les places en épi
-                g2d.setColor(Color.LIGHT_GRAY);
-                g2d.fillRect(parkingEpi1.x, parkingEpi1.y, parkingEpi1.width, parkingEpi1.height);
-                g2d.fillRect(parkingEpi2.x, parkingEpi2.y, parkingEpi2.width, parkingEpi2.height);
+                // Dessiner les places de parking
+                for(Rectangle place : placesDeParking) {
+                    g2d.setColor(Color.white);
+                    g2d.fillRect(place.x, place.y, place.width, place.height);
+                }
 
                 // Dessiner le véhicule
-                g2d.setColor(Color.BLACK);
+                g2d.setColor(Color.CYAN);
+                
+                // Sauvegarder la transformation actuelle
                 AffineTransform oldTransform = g2d.getTransform();
 
-                // Positionner et tourner le véhicule
+                // Positionner et orienter le véhicule
                 g2d.translate(vehicule.getX(), vehicule.getY());
                 g2d.rotate(Math.toRadians(vehicule.getAngle()));
-                g2d.fillRect(-15, -25, 50, 30); // Carrosserie
+                g2d.fillRect(-25, -15, 50, 30); // Carrosserie centrée
 
                 // Roues arrière (fixes)
-                g2d.setColor(Color.DARK_GRAY);
-                g2d.fillRect(-15, -25, 10, 5);
-                g2d.fillRect(-15, 0, 10, 5);                
+                g2d.setColor(Color.RED);
+                g2d.fillRect(-25, -15, 10, 5);  // Roue arrière gauche 
+                g2d.fillRect(-25, 10, 10, 5);   // Roue arrière droite 
 
-                // Roue avant gauche
-                AffineTransform roueGauche = g2d.getTransform();
-                g2d.translate(25, -25);
+                // Dessiner les roues avant (avec rotation pour le braquage)
+                // Positionner la roue avant gauche
+                AffineTransform transformFrontLeft = g2d.getTransform();
+                g2d.translate(15, -15); // Ajustement : positionnement légèrement en retrait
                 g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()), 5, 2.5);
                 g2d.fillRect(0, 0, 10, 5);
-                g2d.setTransform(roueGauche);
+                g2d.setTransform(transformFrontLeft);
 
-                // Roue avant droite
-                AffineTransform roueDroite = g2d.getTransform();
-                g2d.translate(25, 0);
+                // Positionner la roue avant droite
+                AffineTransform transformFrontRight = g2d.getTransform();
+                g2d.translate(15, 10); // Ajustement : positionnement légèrement en retrait
                 g2d.rotate(Math.toRadians(vehicule.getAngleRouesAvant()), 5, 2.5);
                 g2d.fillRect(0, 0, 10, 5);
-                g2d.setTransform(roueDroite);
+                g2d.setTransform(transformFrontRight);
 
                 // Restaurer la transformation d'origine
                 g2d.setTransform(oldTransform);
@@ -116,24 +121,6 @@ public class ParkingView extends JFrame {
                     }
                     g2d.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
                     
-                    // Ajouter une bordure noire pour bien voir l'obstacle
-                    g2d.setColor(Color.BLACK);
-                    g2d.drawRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-                    g2d.setColor(Color.RED); // Remettre la couleur rouge
-                }
-
-                int[][] grille = grillage();
-                int lignes = grille.length;
-                int colonnes = grille[0].length;
-                g2d.setColor(new Color(50, 50, 50, 200)); // Gris foncé
-                // Parcourir la grille et remplir les cases où grille[i][j] == 1
-                for (int i = 0; i < lignes; i++) {
-                    for (int j = 0; j < colonnes; j++) {
-                        if (grille[i][j] == 1) {
-                            g2d.setColor(new Color(50, 50, 50, 200)); // Gris foncé
-                            g2d.fillRect(j * tailleCell, i * tailleCell, tailleCell, tailleCell);
-                        }
-                    }
                 }
 
                 // Afficher le chemin de Spline (en vert)
@@ -173,20 +160,47 @@ public class ParkingView extends JFrame {
             }
         };
 
+        // Position initiale du véhicule (par exemple, au centre de l'écran)
         vehicule = new Vehicule(250, 400, 0);
-        parking1 = new Rectangle(100, 200, 35, 60);
-        parking2 = new Rectangle(100, 270, 35, 60);
-        parking3 = new Rectangle(100, 340, 35, 60);
-        parkingEpi1 = new Rectangle(300, 100, 60, 35);
-        parkingEpi2 = new Rectangle(300, 170, 60, 35) ;
+
+        // Création de plusieurs places de parking réalistes avec les dimensions d'origine
+
+        placesDeParking = new Rectangle[]{
+            new Rectangle(170, 160, 35, 60),   
+            new Rectangle(170, 230, 35, 60),   
+            new Rectangle(320, 70, 60, 35),    
+            new Rectangle(400, 70, 60, 35),
+            new Rectangle(240, 460, 60, 35),   
+            new Rectangle(520, 460, 60, 35),   
+            new Rectangle(660, 260, 35, 60)
+        };
+
+        // Définition d'obstacles réalistes et variés, disposés de façon un peu aléatoire tout en laissant des passages
         obstacles = new Rectangle[]{
-            new Rectangle(200, 250, 25, 30), 
-            new Rectangle(385, 140, 28, 22),
-            new Rectangle(450, 220, 50, 14),
-            new Rectangle(235, 120, 44, 44),
-            new Rectangle(190, 210, 72, 10),
-            new Rectangle(300, 210, 33, 56),
-              
+            // Bordures de la route (gauche et droite)
+            new Rectangle(50, 50, 20, 500),   // Bordure gauche
+            new Rectangle(730, 50, 20, 500),  // Bordure droite
+
+            // Séparateurs centraux
+            new Rectangle(300, 200, 20, 100), // Séparateur vertical
+            new Rectangle(400, 200, 20, 100), // Séparateur vertical
+
+            // Trottoirs ou zones inaccessibles
+            new Rectangle(100, 100, 50, 50),  // Trottoir en haut à gauche
+            new Rectangle(650, 100, 50, 50),  // Trottoir en haut à droite
+            new Rectangle(100, 450, 50, 50),  // Trottoir en bas à gauche
+            new Rectangle(650, 450, 50, 50),  // Trottoir en bas à droite
+
+            // Obstacles naturels ou artificiels
+            new Rectangle(200, 300, 40, 40),  // Petit obstacle carré
+            new Rectangle(500, 300, 40, 40),  // Petit obstacle carré
+            new Rectangle(350, 400, 100, 20), // Obstacle horizontal au centre
+            new Rectangle(250, 150, 20, 100), // Obstacle vertical à gauche
+            new Rectangle(450, 150, 20, 100), // Obstacle vertical à droite
+
+            // Barrières ou délimitations
+            new Rectangle(300, 500, 200, 10), // Barrière horizontale en bas
+            new Rectangle(300, 50, 200, 10),  // Barrière horizontale en haut
         };
     }
     
@@ -230,7 +244,25 @@ public class ParkingView extends JFrame {
     }
 
     public Rectangle getParkingDisponible() {
-        return parking1;
+        if (placesDeParking == null || placesDeParking.length == 0) {
+            return null; // Aucune place disponible
+        }
+        Rectangle placeProche = null;
+        double distanceMin = Double.MAX_VALUE;
+
+        for (Rectangle place : placesDeParking) {
+            // Calculer la distance entre le véhicule et le centre de la place
+            double centrePlaceX = place.getX() + place.getWidth() / 2;
+            double centrePlaceY = place.getY() + place.getHeight() / 2;
+            double distance = Math.hypot(vehicule.getX() - centrePlaceX, vehicule.getY() - centrePlaceY);
+
+            // Mettre à jour la place la plus proche si une distance plus petite est trouvée
+            if (distance < distanceMin) {
+                distanceMin = distance;
+                placeProche = place;
+            }
+        }
+        return placeProche;
     }
 
     public void setCheminPlanifieS(List<Point2D.Double> chemin) {
