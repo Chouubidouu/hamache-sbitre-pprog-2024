@@ -28,6 +28,7 @@ public class Vehicule {
     public double getX(){ return this.x; }
     public double getY(){ return this.y; }
     public int getLongueur(){ return this.largeur; }
+    public int getLargeur(){ return this.hauteur; }
     public double getAngle(){ return this.angle; }
     public double getAngleRouesAvant(){ return this.angleRouesAvant; }
     public double getCurrentSpeed(){ return this.currentSpeed; }

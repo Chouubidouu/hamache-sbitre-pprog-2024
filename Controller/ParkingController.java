@@ -123,63 +123,67 @@ public class ParkingController {
     }*/
     
 
-    private void planifierChemin(){
-        int [][] grilleInt = view.grillage();
-        //affichergrille(grilleInt);
+    private void planifierChemin() {
+        int[][] grilleInt = view.grillage();
         int lignes = grilleInt.length;
         int colonnes = grilleInt[0].length;
 
+        // Convertir la grille en booléen (true = obstacle, false = libre)
         boolean[][] grilleBool = new boolean[lignes][colonnes];
-        for(int i=0; i<lignes; i++){
-            for(int j=0; j<colonnes; j++){
+        for (int i = 0; i < lignes; i++) {
+            for (int j = 0; j < colonnes; j++) {
                 grilleBool[i][j] = (grilleInt[i][j] == 1);
             }
-        } 
+        }
 
+        // Élargir les obstacles en fonction de la taille de la voiture
+        int largeurVoiture = (int) Math.ceil(vehicule.getLongueur() / (double) CELL_SIZE);
+        int hauteurVoiture = (int) Math.ceil(vehicule.getLargeur() / (double) CELL_SIZE);
+        boolean[][] grilleElargie = AStar.elargirObstacles(grilleBool, largeurVoiture, hauteurVoiture);
+
+        // Calculer la position de départ (avant du véhicule)
         double decalage = vehicule.getLongueur() / 2.0;
         double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
         double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
 
-        int departX = (int)(frontX / CELL_SIZE);
-        int departY = (int)(frontY / CELL_SIZE);
+        int departX = (int) (frontX / CELL_SIZE);
+        int departY = (int) (frontY / CELL_SIZE);
 
+        // Calculer la position d'arrivée (centre de la place de parking)
         Rectangle parking = view.getParkingDisponible();
+        if (parking == null) {
+            System.out.println("Aucune place de parking disponible.");
+            return;
+        }
         int centreX = parking.x + parking.width / 2;
         int centreY = parking.y + parking.height / 2;
         int arriveeX = centreX / CELL_SIZE;
         int arriveeY = centreY / CELL_SIZE;
 
-        List<Node> cheminPlanifie = AStar.chemin(grilleBool, departX, departY, arriveeX, arriveeY);
-        if(cheminPlanifie.isEmpty()){
-            System.out.println("Pas de chemin trouvé");
-            cheminPlanifie = null;
+        // Calculer le chemin avec A*
+        List<Node> cheminPlanifie = AStar.chemin(grilleElargie, departX, departY, arriveeX, arriveeY);
+        if (cheminPlanifie.isEmpty()) {
+            System.out.println("Pas de chemin trouvé.");
+            this.cheminPlanifie = null;
         } else {
-            
             // Conversion des nœuds de grille en points (coordonnées en pixels)
             List<Point2D.Double> rawPath = new ArrayList<>();
-            for(Node node : cheminPlanifie) {
-                double x = node.x * CELL_SIZE + CELL_SIZE/2.0;
-                double y = node.y * CELL_SIZE + CELL_SIZE/2.0;
+            for (Node node : cheminPlanifie) {
+                double x = node.x * CELL_SIZE + CELL_SIZE / 2.0;
+                double y = node.y * CELL_SIZE + CELL_SIZE / 2.0;
                 rawPath.add(new Point2D.Double(x, y));
             }
-            // Utilisation des splines Catmull-Rom pour lisser le chemin
-            // On choisit par exemple 10 points interpolés par segment
+
+            // Lisser le chemin avec Catmull-Rom Spline
             List<Point2D.Double> smoothPath = CatmullRoomSpline.interpolation(rawPath, 10);
-            // Vous pourriez stocker smoothPath à la place de cheminPlanifie ou l'afficher via votre vue
             view.setCheminPlanifieS(smoothPath);
-            this.cheminPlanifie = cheminPlanifie; // Conservez l'original si besoin pour un suivi en grille
-            cheminIndex = 0;
-            System.out.println("Chemin trouvé (lissé)");
-            
-            /* 
             this.cheminPlanifie = cheminPlanifie;
             cheminIndex = 0;
-            System.out.println("Chemin trouvé");
-            view.setCheminPlanifie(this.cheminPlanifie);*/
+            System.out.println("Chemin trouvé (lissé).");
         }
 
         // Relancer le Timer s'il n'est pas en cours d'exécution
-        if(temps == null || !temps.isRunning()){
+        if (temps == null || !temps.isRunning()) {
             startTimer();
         }
     }
