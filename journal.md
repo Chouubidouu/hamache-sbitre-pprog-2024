@@ -73,3 +73,18 @@ Vous vous êtes renseignés sur les splines cubiques. Problème : c'est très le
 [ ] modifier le A* pour éviter les collisions
 [ ] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
 [ ] se débrouiller pour que quand on appuie sur s, l'utilisateur reprenne le contrôle.
+
+## 09/04/2025 Degorre
+
+DONE
+
+[X] finir d'implémenter catmul (mais résultat pas à la hauteur des espérances)
+[X] modifier les obstacles pour que les voitures doivent serpenter au milieu
+[X] modifier le A* pour éviter les collisions
+[X] prendre en compte la visibilité, en faire quelque chose (dans A* par exemple)
+
+TODO
+
+[ ] amélioration Catmull ?
+[ ] algorithme de stationnement (notamment les créneaux)
+[ ] se débrouiller pour que quand on appuie sur s, l'utilisateur reprenne le contrôle.
