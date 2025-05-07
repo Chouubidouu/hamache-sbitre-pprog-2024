@@ -41,6 +41,10 @@ public class ParkingView extends JFrame {
         return obstacles;
     }
 
+    public Rectangle[] getPlacesDeParking() {
+        return placesDeParking;
+    }
+
     public ParkingView() {
        initialisationFrame();
        initialisationComponent();
