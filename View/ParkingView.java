@@ -2,7 +2,7 @@ package View;
 
 import Controller.ParkingController;
 import Model.Vehicule;
-import Util.AStar.Node;
+import Util.HybridAStar.Node;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
@@ -27,7 +27,6 @@ public class ParkingView extends JFrame {
 
     private ParkingController controller;
 
-    // taille de chaque cellule de la grille
     public final int tailleCell = 20;
     
     public Rectangle[] getObstacles() {
@@ -46,11 +45,14 @@ public class ParkingView extends JFrame {
         } catch (IOException e) {
             e.printStackTrace();
         }
-       initialisationFrame();
-       initialisationComponent();
-       this.controller = new ParkingController(this, vehicule);
-       add(panel);
-       setVisible(true);
+        initialisationFrame();
+        initialisationComponent();
+        environnementReel();
+        // Ajout boutons en bas à droite
+        add(panel, BorderLayout.CENTER);
+        initControlPanel();
+        this.controller = new ParkingController(this, vehicule);
+        setVisible(true);
     }
 
      // Setter pour le chemin (à appeler depuis ParkingController)
@@ -71,9 +73,6 @@ public class ParkingView extends JFrame {
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
                 Graphics2D g2d = (Graphics2D) g;
-
-                // Dessiner la grille sur l'affichage
-                //dessinerGrille(g2d);
 
                 // Dessiner les places de parking
                 for(Rectangle place : placesDeParking) {
@@ -125,60 +124,49 @@ public class ParkingView extends JFrame {
                 // Restaurer la transformation d'origine
                 g2d.setTransform(oldTransform);
 
-                // Dessiner les obstacles avec bordure pour bien les visualiser
+                // Dessiner les obstacles 
                 for (Rectangle obstacle : obstacles) {
                     if(vehicule .estVisible(obstacle)){
                         g2d.setColor(Color.RED);
                     } else {
                         g2d.setColor(new Color(100, 0, 0, 100)); // Rouge semi-transparent
-
                     }
                     g2d.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-                    
                 }
 
-                // Afficher le chemin de Spline (en vert)
-                if(pathS != null && !pathS.isEmpty()) {
-                    g2d.setColor(Color.GREEN);
-                    for (Point2D.Double p : pathS) {
-                        int x = (int) p.getX() - tailleCell / 4;
-                        int y = (int) p.getY() - tailleCell / 4;
-                        g2d.fillOval(x, y, tailleCell/2, tailleCell/2);
-                    }
-                    // Relier les points par des lignes
-                    for (int i = 1; i < pathS.size(); i++) {
-                        int x1 = (int) pathS.get(i-1).getX();
-                        int y1 = (int) pathS.get(i-1).getY();
-                        int x2 = (int) pathS.get(i).getX();
-                        int y2 = (int) pathS.get(i).getY();
-                        g2d.drawLine(x1, y1, x2, y2);
-                    }
-                }else if (cheminPlanifie != null && !cheminPlanifie.isEmpty()) {  // Afficher le chemin de A* (en bleu)
-                    g2d.setColor(Color.BLUE);
+                if (cheminPlanifie != null && !cheminPlanifie.isEmpty()) {
+                    g2d.setColor(new Color(255, 255, 255, 200)); // Blanc semi-transparent
                     // Dessiner les points du chemin
                     for (Node n : cheminPlanifie) {
                         int x = n.x * tailleCell + tailleCell / 4;
                         int y = n.y * tailleCell + tailleCell / 4;
-                        g2d.fillOval(x, y, tailleCell/2, tailleCell/2);
+                        g2d.fillOval(x, y, tailleCell / 2, tailleCell / 2);
                     }
                     // Relier les points par des lignes
-                    for (int i = 1; i < cheminPlanifie.size(); i++){
-                        int x1 = cheminPlanifie.get(i-1).x * tailleCell + tailleCell / 2;
-                        int y1 = cheminPlanifie.get(i-1).y * tailleCell + tailleCell / 2;
+                    for (int i = 1; i < cheminPlanifie.size(); i++) {
+                        int x1 = cheminPlanifie.get(i - 1).x * tailleCell + tailleCell / 2;
+                        int y1 = cheminPlanifie.get(i - 1).y * tailleCell + tailleCell / 2;
                         int x2 = cheminPlanifie.get(i).x * tailleCell + tailleCell / 2;
                         int y2 = cheminPlanifie.get(i).y * tailleCell + tailleCell / 2;
                         g2d.drawLine(x1, y1, x2, y2);
                     }
                 }
-
             }
         };
+        panel.setFocusable(true);  // Permettre au panel de recevoir le focus
+        panel.requestFocusInWindow();
 
         // Position initiale du véhicule (par exemple, au centre de l'écran)
         vehicule = new Vehicule(250, 400, 0);
+    }
+    
+    
+    public void deplacements(KeyAdapter adapter) {
+        super.addKeyListener(adapter);
+    }
 
+    private void environnementReel() {
         // Création de plusieurs places de parking réalistes avec les dimensions d'origine
-
         placesDeParking = new Rectangle[]{
             new Rectangle(170, 160, 35, 60),   
             new Rectangle(170, 230, 35, 60),   
@@ -186,41 +174,34 @@ public class ParkingView extends JFrame {
             new Rectangle(400, 70, 60, 35),
             new Rectangle(240, 460, 60, 35),   
             new Rectangle(520, 460, 60, 35),   
-            new Rectangle(660, 260, 35, 60)
+            new Rectangle(660, 260, 35, 60),
+            new Rectangle(660, 330, 35, 60),
+            
+           
         };
-
         // Définition d'obstacles réalistes et variés, disposés de façon un peu aléatoire tout en laissant des passages
         obstacles = new Rectangle[]{
-            // Bordures de la route (gauche et droite)
-            new Rectangle(50, 50, 20, 500),   // Bordure gauche
-            new Rectangle(730, 50, 20, 500),  // Bordure droite
+            new Rectangle(50, 50, 20, 500),  
 
-            // Séparateurs centraux
-            new Rectangle(300, 200, 20, 100), // Séparateur vertical
-            new Rectangle(400, 200, 20, 100), // Séparateur vertical
+            new Rectangle(300, 200, 20, 100), 
+            new Rectangle(400, 200, 20, 100), 
 
-            // Trottoirs ou zones inaccessibles
-            new Rectangle(100, 100, 50, 50),  // Trottoir en haut à gauche
-            new Rectangle(650, 100, 50, 50),  // Trottoir en haut à droite
-            new Rectangle(100, 450, 50, 50),  // Trottoir en bas à gauche
-            new Rectangle(650, 450, 50, 50),  // Trottoir en bas à droite
+            new Rectangle(100, 100, 50, 50), 
+            new Rectangle(650, 100, 50, 50),  
+            new Rectangle(100, 450, 50, 50),  
+            new Rectangle(650, 450, 50, 50),  
 
-            // Obstacles naturels ou artificiels
-            new Rectangle(200, 300, 40, 40),  // Petit obstacle carré
-            new Rectangle(500, 300, 40, 40),  // Petit obstacle carré
-            new Rectangle(350, 400, 100, 20), // Obstacle horizontal au centre
-            new Rectangle(250, 150, 20, 100), // Obstacle vertical à gauche
-            new Rectangle(450, 150, 20, 100), // Obstacle vertical à droite
+            new Rectangle(200, 300, 40, 40), 
+            new Rectangle(500, 300, 40, 40),  
+            new Rectangle(350, 400, 100, 20), 
+            new Rectangle(250, 150, 20, 100), 
+            new Rectangle(450, 150, 20, 100), 
+            new Rectangle(300, 500, 200, 10), 
+            new Rectangle(300, 50, 200, 10),  
 
-            // Barrières ou délimitations
-            new Rectangle(300, 500, 200, 10), // Barrière horizontale en bas
-            new Rectangle(300, 50, 200, 10),  // Barrière horizontale en haut
+            new Rectangle(800, 50, 20, 500)
         };
-    }
-    
-    
-    public void deplacements(KeyAdapter adapter) {
-        super.addKeyListener(adapter);
+        
     }
 
     // fonctions grilles pour les algorithmes
@@ -285,4 +266,47 @@ public class ParkingView extends JFrame {
         repaint();
     }
 
+    private void initControlPanel() {
+        JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
+        controlPanel.setOpaque(false);
+        controlPanel.setFocusable(false);
+
+        JButton btnSeGarer = new JButton("Se garer");
+        JButton btnReprendre = new JButton("Reprendre la main");
+        btnReprendre.setText("<html>Reprendre<br>le contrôle</html>");
+
+        btnSeGarer.setFocusable(false);
+        btnReprendre.setFocusable(false);
+
+        // Agrandir les boutons
+        btnSeGarer.setPreferredSize(new Dimension(200, 60));
+        btnReprendre.setPreferredSize(new Dimension(200, 60));
+
+        // Texte en gros
+        btnSeGarer.setFont(new Font("Arial", Font.BOLD, 24));
+        btnReprendre.setFont(new Font("Arial", Font.BOLD, 24));
+
+        // Actions liées au contrôleur
+        btnSeGarer.addActionListener(e -> {
+            if(controller != null) {
+                controller.planifierChemin();
+            }
+            SwingUtilities.invokeLater(() -> ParkingView.this.requestFocusInWindow());
+        });
+        btnReprendre.addActionListener(e -> {
+            if(controller != null) {
+                controller.arreterAutonomie();
+            }
+            SwingUtilities.invokeLater(() -> ParkingView.this.requestFocusInWindow());
+        });
+
+        controlPanel.add(btnSeGarer);
+        controlPanel.add(btnReprendre);
+        getContentPane().add(controlPanel, BorderLayout.SOUTH);
+    }
+
+    // Un setter pour transmettre le contrôleur
+    public void setControleur(ParkingController ctrl) {
+        this.controller = ctrl;
+    }
 }

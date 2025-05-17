@@ -41,6 +41,7 @@ public class ParkingController {
         this.TAILLE_CASE = vue.tailleCell;
         initialiserEcouteurs();
         demarrerMinuteur();
+        vue.setControleur(this);
     }
 
     /** 
@@ -73,11 +74,13 @@ public class ParkingController {
     /** 
      * Réinitialise le mode auto et revient au manuel.
      */
-    private void arreterAutonomie() {
+    public void arreterAutonomie() {
         cheminPlanifie = null;
         cheminLisse   = null;
         indexChemin   = 0;
         phaseFinale   = false;
+        vue.setCheminPlanifie(null);
+        vue.repaint();
         System.out.println("Arrêt de l'autonomie – contrôle manuel réactivé");
     }
 
@@ -118,7 +121,7 @@ public class ParkingController {
      * Planifie un chemin depuis la position actuelle du véhicule
      * jusqu'au centre de la place de parking sélectionnée.
      */
-    private void planifierChemin() {
+    public void planifierChemin() {
         int[][] grilleInt = vue.grillage();
         int lignes = grilleInt.length;
         int colonnes = grilleInt[0].length;
@@ -144,44 +147,70 @@ public class ParkingController {
         int departX = (int) (frontX / TAILLE_CASE);
         int departY = (int) (frontY / TAILLE_CASE);
 
-        // Position d'arrivée (centre de la place de parking)
-        Rectangle parking = vue.getParkingDisponible();
-        if (parking == null) {
-            System.out.println("Aucune place de parking disponible.");
-            return;
+        // Orientation de départ (en multiples de 45°)
+        int stheta = (int) Math.round(vehicule.getAngle() / 45.0) % 8;
+
+        // On teste chaque place et on choisit le meilleur chemin (coût minimal)
+        Rectangle[] parkings = vue.getPlacesDeParking();
+        List<Node> meilleurChemin = null;
+        double meilleurCout = Double.MAX_VALUE;
+        int meilleureOrientation = 0;
+
+        for (Rectangle parking : parkings) {
+            int centreX = parking.x + parking.width / 2;
+            int centreY = parking.y + parking.height / 2;
+            int arriveeX = centreX / TAILLE_CASE;
+            int arriveeY = centreY / TAILLE_CASE;
+
+            int orientationPlaceLocale = parking.width >= parking.height ? 0 : 90;
+            int gtheta = orientationPlaceLocale / 45;
+
+            List<Node> chemin = HybridAStar.chemin(
+                grilleElargie,
+                departX, departY, stheta,
+                arriveeX, arriveeY, gtheta
+            );
+            if (chemin == null || chemin.isEmpty()) continue;
+
+            // Calcul du coût du chemin (distance totale)
+            double cout = 0;
+            for (int i = 1; i < chemin.size(); i++) {
+                Node a = chemin.get(i - 1);
+                Node b = chemin.get(i);
+                double dx = (b.x - a.x) * TAILLE_CASE;
+                double dy = (b.y - a.y) * TAILLE_CASE;
+                cout += Math.hypot(dx, dy);
+            }
+
+            if (cout < meilleurCout) {
+                meilleurCout = cout;
+                meilleurChemin = chemin;
+                meilleureOrientation = orientationPlaceLocale;
+            }
         }
-        int centreX = parking.x + parking.width/2;
-        int centreY = parking.y + parking.height/2;
-        int arriveeX = centreX / TAILLE_CASE;
-        int arriveeY = centreY / TAILLE_CASE;
 
-        // orientation de départ et d'arrivée (en multiples de 45° → index 0..7)
-        int stheta = (int)Math.round(vehicule.getAngle()/45.0) % 8;
-        orientationPlace = parking.width >= parking.height ? 0 : 90;
-        int gtheta = orientationPlace / 45;
-
-        // → appel à HybridAStar uniquement
-        cheminPlanifie = HybridAStar.chemin(
-            grilleElargie,
-            departX, departY, stheta,
-            arriveeX, arriveeY, gtheta
-        );
-        if (cheminPlanifie.isEmpty()) {
-            System.out.println("Pas de chemin hybride trouvé.");
+        if (meilleurChemin == null) {
+            System.out.println("Aucun chemin hybride trouvé vers une place.");
             cheminLisse = null;
             return;
         }
 
-        // conversion en rawPath + lissage spline
+        // On retient le meilleur chemin et son orientation
+        cheminPlanifie = meilleurChemin;
+        orientationPlace = meilleureOrientation;
+
+        // Conversion en rawPath + lissage spline
         List<Point2D.Double> rawPath = new ArrayList<>();
-        for (HybridAStar.Node hn : cheminPlanifie) {
-            double x = hn.x * TAILLE_CASE + TAILLE_CASE/2.0;
-            double y = hn.y * TAILLE_CASE + TAILLE_CASE/2.0;
+        for (Node hn : cheminPlanifie) {
+            double x = hn.x * TAILLE_CASE + TAILLE_CASE / 2.0;
+            double y = hn.y * TAILLE_CASE + TAILLE_CASE / 2.0;
             rawPath.add(new Point2D.Double(x, y));
         }
         cheminLisse = CatmullRoomSpline.interpolationCentripetal(rawPath, 10);
         indexChemin = 0;
-        System.out.println("Chemin hybride + centre ajouté, lissé.");
+        vue.setCheminPlanifie(cheminPlanifie);
+        vue.repaint();
+        System.out.println("Chemin hybride optimal sélectionné et lissé.");
     }
 
     /**
