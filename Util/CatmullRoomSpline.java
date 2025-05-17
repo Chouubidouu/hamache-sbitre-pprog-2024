@@ -5,39 +5,57 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CatmullRoomSpline {
-    
-    //Interpole entre des points de controle en utilisant la formule de Catmull Room
-    public static List<Point2D.Double> interpolation(List<Point2D.Double> points, int nbPoints){
+
+    /**
+     * Interpolation centripète de Catmull-Rom (α=0.5) entre tous les points.
+     * @param pts liste de points de contrôle
+     * @param samples nombre de points générés par segment
+     */
+    public static List<Point2D.Double> interpolationCentripetal(
+            List<Point2D.Double> pts, int samples) {
         List<Point2D.Double> result = new ArrayList<>();
-        // Pour chaque segment entre deux points
-        for(int i = 0; i < points.size() - 1; i++){
-            // Definir p0, p1, p1, p3 (Les points de controle)
-            Point2D.Double p0;
-            if (i == 0){
-                p0 = points.get(i);
-            }else{ 
-                p0 = points.get(i - 1);
-            } 
-            Point2D.Double p1 = points.get(i);
-            Point2D.Double p2 = points.get(i + 1);
-            Point2D.Double p3;
-            if (i == points.size() - 2){
-                p3 = points.get(i+1);
-            }else{ 
-                p3 = points.get(i+2);
-            }
-            // interpole entre p1 et p2
-            for(int j = 0; j < nbPoints; j++){
-                double t = (double) j / nbPoints;
-                double t2 = t * t;
-                double t3 = t2 * t;
-                double x = 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3);
-                double y = 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3);
-                result.add(new Point2D.Double(x, y));
+        if (pts.size() < 2) return new ArrayList<>(pts);
+
+        double alpha = 0.5;
+        for (int i = 0; i < pts.size() - 1; i++) {
+            Point2D.Double p0 = i > 0 ? pts.get(i - 1) : pts.get(i);
+            Point2D.Double p1 = pts.get(i);
+            Point2D.Double p2 = pts.get(i + 1);
+            Point2D.Double p3 = i + 2 < pts.size() ? pts.get(i + 2) : pts.get(i + 1);
+
+            // Calcul des t pour centripète
+            double t0 = 0;
+            double t1 = t0 + Math.pow(p0.distance(p1), alpha);
+            double t2 = t1 + Math.pow(p1.distance(p2), alpha);
+            double t3 = t2 + Math.pow(p2.distance(p3), alpha);
+
+            for (int j = 0; j < samples; j++) {
+                double t = t1 + (t2 - t1) * j / samples;
+
+                // Points interpolés
+                Point2D.Double A1 = interpolate(p0, p1, t0, t1, t);
+                Point2D.Double A2 = interpolate(p1, p2, t1, t2, t);
+                Point2D.Double A3 = interpolate(p2, p3, t2, t3, t);
+
+                Point2D.Double B1 = interpolate(A1, A2, t0, t2, t);
+                Point2D.Double B2 = interpolate(A2, A3, t1, t3, t);
+
+                Point2D.Double C  = interpolate(B1, B2, t1, t2, t);
+                result.add(C);
             }
         }
-        // Ajouter le dernier point 
-        result.add(points.get(points.size() - 1));
+        // dernier point
+        result.add(pts.get(pts.size() - 1));
         return result;
+    }
+
+    private static Point2D.Double interpolate(
+            Point2D.Double P, Point2D.Double Q,
+            double tP, double tQ, double t) {
+        double f = (t - tP) / (tQ - tP);
+        return new Point2D.Double(
+            P.x + f * (Q.x - P.x),
+            P.y + f * (Q.y - P.y)
+        );
     }
 }

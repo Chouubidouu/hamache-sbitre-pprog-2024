@@ -7,25 +7,18 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
-import java.util.ArrayList;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.util.List;
+import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class ParkingView extends JFrame {
     
     private JPanel panel;
     private Vehicule vehicule;
-    private Rectangle parking1;
-    private Rectangle parking2;
-    private Rectangle parking3;
-    private Rectangle parkingEpi1;
-    private Rectangle parkingEpi2;
-    private Rectangle parkingEpi3;
-    private Rectangle parkingEpi4;
-    private Rectangle parking4;
+    private BufferedImage voitureImg;
     // Obstacle
-
-
     private Rectangle[] obstacles;
     private Rectangle[] placesDeParking;
 
@@ -46,6 +39,13 @@ public class ParkingView extends JFrame {
     }
 
     public ParkingView() {
+        try {
+            voitureImg = ImageIO.read(
+              getClass().getResource("/ressources/voiture.png")
+            );
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
        initialisationFrame();
        initialisationComponent();
        this.controller = new ParkingController(this, vehicule);
@@ -73,16 +73,26 @@ public class ParkingView extends JFrame {
                 Graphics2D g2d = (Graphics2D) g;
 
                 // Dessiner la grille sur l'affichage
-                dessinerGrille(g2d);
+                //dessinerGrille(g2d);
 
                 // Dessiner les places de parking
                 for(Rectangle place : placesDeParking) {
-                    g2d.setColor(Color.white);
+                    g2d.setColor(Color.gray);
                     g2d.fillRect(place.x, place.y, place.width, place.height);
                 }
 
                 // Dessiner le véhicule
-                g2d.setColor(Color.CYAN);
+                //g2d.setColor(Color.);
+                if (voitureImg != null) {
+                    AffineTransform old = g2d.getTransform();
+                    g2d.translate(vehicule.getX(), vehicule.getY());
+                    g2d.rotate(Math.toRadians(vehicule.getAngle()));
+                    // dessine l’image à sa taille réelle ou redimensionnée
+                    int w = 60;
+                    int h = 40;
+                    g2d.drawImage(voitureImg, -w/2, -h/2, w, h, null);
+                    g2d.setTransform(old);
+                }
                 
                 // Sauvegarder la transformation actuelle
                 AffineTransform oldTransform = g2d.getTransform();
@@ -90,8 +100,8 @@ public class ParkingView extends JFrame {
                 // Positionner et orienter le véhicule
                 g2d.translate(vehicule.getX(), vehicule.getY());
                 g2d.rotate(Math.toRadians(vehicule.getAngle()));
-                g2d.fillRect(-25, -15, 50, 30); // Carrosserie centrée
-
+                //g2d.fillRect(-25, -15, 50, 30); // Carrosserie centrée
+        
                 // Roues arrière (fixes)
                 g2d.setColor(Color.RED);
                 g2d.fillRect(-25, -15, 10, 5);  // Roue arrière gauche 
@@ -207,6 +217,7 @@ public class ParkingView extends JFrame {
             new Rectangle(300, 50, 200, 10),  // Barrière horizontale en haut
         };
     }
+    
     
     public void deplacements(KeyAdapter adapter) {
         super.addKeyListener(adapter);

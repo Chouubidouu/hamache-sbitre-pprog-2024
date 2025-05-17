@@ -1,286 +1,276 @@
 package Controller;
 
 import Model.Vehicule;
-import View.ParkingView;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.geom.Point2D;
-
-import javax.swing.Timer;
-
-import java.awt.Rectangle;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
 import Util.AStar;
-import Util.AStar.*;
 import Util.CatmullRoomSpline;
-
+import Util.HybridAStar;
+import Util.HybridAStar.Node;
+import View.ParkingView;
+import java.awt.Rectangle;
+import java.awt.event.*;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.AbstractAction;
+import javax.swing.Timer;
 
+/**
+ * Contrôleur de stationnement autonome.
+ * Planifie et suit un chemin lissé entre la position du véhicule
+ * et le centre de la place de parking.
+ */
 public class ParkingController {
-    private ParkingView view;
-    private Vehicule vehicule;
-    private boolean[] keysPressed = new boolean[256]; // Stocke l'état des touches
-    private Timer temps;
+    private final ParkingView vue;
+    private final Vehicule vehicule;
+    private final int TAILLE_CASE;
+    private final boolean[] touchesAppuyees = new boolean[256];
+    private Timer minuteur;
 
     private List<Node> cheminPlanifie;
-    private int cheminIndex = 0;
-    private final int CELL_SIZE;
+    private List<Point2D.Double> cheminLisse;
+    private int indexChemin = 0;
+    private int orientationPlace;
+    private boolean phaseFinale = false;
 
-
-    public ParkingController(ParkingView view, Vehicule vehicule) {
-        this.view = view;
+    /**
+     * Initialise le contrôleur avec la vue et le véhicule.
+     */
+    public ParkingController(ParkingView vue, Vehicule vehicule) {
+        this.vue = vue;
         this.vehicule = vehicule;
-        this.CELL_SIZE = view.tailleCell;
-        Listener();
-        startTimer();
+        // on récupère la constante de taille de cellule définie dans ParkingView
+        this.TAILLE_CASE = vue.tailleCell;
+        initialiserEcouteurs();
+        demarrerMinuteur();
     }
 
-    private void Listener() {
-        view.deplacements(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                keysPressed[e.getKeyCode()] = true;
-                // Declencher le stationnement autonome
-                if(e.getKeyCode() == KeyEvent.VK_A){
-                    planifierChemin();
-                }
-
-                // Stopper le stationnement autonome
-                if(e.getKeyCode() == KeyEvent.VK_S){
-                    stopAutonomie();
-                }
+    /** 
+     * Installe les listeners clavier pour mode manuel et auto. 
+     */
+    private void initialiserEcouteurs() {
+        vue.deplacements(new KeyAdapter() {
+            @Override public void keyPressed(KeyEvent e) {
+                touchesAppuyees[e.getKeyCode()] = true;
+                if (e.getKeyCode() == KeyEvent.VK_A) planifierChemin();
+                if (e.getKeyCode() == KeyEvent.VK_S) arreterAutonomie();
             }
-
-            @Override
-            public void keyReleased(KeyEvent e) {
-                keysPressed[e.getKeyCode()] = false;
-
+            @Override public void keyReleased(KeyEvent e) {
+                touchesAppuyees[e.getKeyCode()] = false;
                 if (e.getKeyCode() == KeyEvent.VK_LEFT || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-                    vehicule.redresserRoues(); // Remettre les roues droites
+                    vehicule.redresserRoues();
                 }
             }
         });
     }
 
-    private void majMouv(){
-        boolean mouvement = false;
-
-        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && keysPressed[KeyEvent.VK_UP]) {
-            vehicule.avancer(5,view.getObstacles());
-            mouvement = true;
-        }
-        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && keysPressed[KeyEvent.VK_DOWN]) {
-            vehicule.reculer(5,view.getObstacles());
-            mouvement = true;
-        }
-        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && ((keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_LEFT] && keysPressed[KeyEvent.VK_DOWN]))) {
-            vehicule.tournerRouesAvant(-5);
-            mouvement = true;
-        }
-        if((cheminPlanifie == null || cheminPlanifie.isEmpty()) && ((keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_UP]) || ( keysPressed[KeyEvent.VK_RIGHT] && keysPressed[KeyEvent.VK_DOWN]))) {
-            vehicule.tournerRouesAvant(5);
-            mouvement = true;
-        }
-        if(cheminPlanifie != null && !cheminPlanifie.isEmpty()){
-            suivreChemin();
-            mouvement = true;
-        }
-
-        if(mouvement) {
-            view.repaint();
-        }
+    /** 
+     * Démarre la boucle de mise à jour toutes les 20 ms. 
+     */
+    private void demarrerMinuteur() {
+        minuteur = new Timer(20, e -> mettreAJourMouvements());
+        minuteur.start();
     }
 
-    private void stopAutonomie(){
-        if(temps != null && temps.isRunning()){
-            temps.stop();
-        }
+    /** 
+     * Réinitialise le mode auto et revient au manuel.
+     */
+    private void arreterAutonomie() {
         cheminPlanifie = null;
-        System.out.println("Arrêt de l'autonomie");
+        cheminLisse   = null;
+        indexChemin   = 0;
+        phaseFinale   = false;
+        System.out.println("Arrêt de l'autonomie – contrôle manuel réactivé");
     }
 
-    private void startTimer() {
-        temps = new Timer(20, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                majMouv();
-            }
-        });
-        temps.start();
-    }
+    /** 
+     * Gère manuellement ou automatiquement le mouvement du véhicule.
+     */
+    private void mettreAJourMouvements() {
+        boolean aBouge = false;
 
-    /*private void affichergrille(int [][] grille){
-        for(int i=0; i<grille.length; i++){
-            for(int j=0; j<grille[0].length; j++){
-                System.out.print(grille[i][j] + " ");
+        // Mode manuel si pas de chemin auto en cours
+        if (cheminPlanifie == null || cheminPlanifie.isEmpty()) {
+            if (touchesAppuyees[KeyEvent.VK_UP] || touchesAppuyees[KeyEvent.VK_A]) {
+                vehicule.avancer(5, vue.getObstacles()); aBouge = true;
             }
-            System.out.println();
+            if (touchesAppuyees[KeyEvent.VK_DOWN]) {
+                vehicule.reculer(5, vue.getObstacles()); aBouge = true;
+            }
+            if (touchesAppuyees[KeyEvent.VK_LEFT] &&
+               (touchesAppuyees[KeyEvent.VK_UP] || touchesAppuyees[KeyEvent.VK_DOWN])) {
+                vehicule.tournerRouesAvant(-5); aBouge = true;
+            }
+            if (touchesAppuyees[KeyEvent.VK_RIGHT] &&
+               (touchesAppuyees[KeyEvent.VK_UP] || touchesAppuyees[KeyEvent.VK_DOWN])) {
+                vehicule.tournerRouesAvant(5); aBouge = true;
+            }
         }
-    }*/
-    
 
+        // Mode auto : suivre le chemin lissé
+        if (cheminLisse != null && indexChemin < cheminLisse.size()) {
+            suivreChemin(); aBouge = true;
+        }
+        if (aBouge) {
+            vue.repaint();
+        }
+    }
+
+    /**
+     * Planifie un chemin depuis la position actuelle du véhicule
+     * jusqu'au centre de la place de parking sélectionnée.
+     */
     private void planifierChemin() {
-        // Récupérer la meilleure place accessible
-        Rectangle parking = selectMeilleurParking();
+        int[][] grilleInt = vue.grillage();
+        int lignes = grilleInt.length;
+        int colonnes = grilleInt[0].length;
+
+        // Convertir la grille en booléen
+        boolean[][] grilleBool = new boolean[lignes][colonnes];
+        for (int i = 0; i < lignes; i++) {
+            for (int j = 0; j < colonnes; j++) {
+                grilleBool[i][j] = (grilleInt[i][j] == 1);
+            }
+        }
+
+        // Élargir les obstacles en fonction de la taille de la voiture
+        int largeurVoiture = (int) Math.ceil(vehicule.getLongueur() / (double) TAILLE_CASE);
+        int hauteurVoiture = (int) Math.ceil(vehicule.getLargeur() / (double) TAILLE_CASE);
+        boolean[][] grilleElargie = AStar.elargirObstacles(grilleBool, largeurVoiture, hauteurVoiture);
+
+        // Position de départ
+        double decalage = vehicule.getLongueur() / 2.0;
+        double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
+        double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
+
+        int departX = (int) (frontX / TAILLE_CASE);
+        int departY = (int) (frontY / TAILLE_CASE);
+
+        // Position d'arrivée (centre de la place de parking)
+        Rectangle parking = vue.getParkingDisponible();
         if (parking == null) {
-            System.out.println("Aucune place de parking accessible trouvée.");
+            System.out.println("Aucune place de parking disponible.");
             return;
         }
-        
-        int centreX = parking.x + parking.width / 2;
-        int centreY = parking.y + parking.height / 2;
-        int arriveeX = centreX / CELL_SIZE;
-        int arriveeY = centreY / CELL_SIZE;
-        
-        int[][] grilleInt = view.grillage();
-        int lignes = grilleInt.length;
-        int colonnes = grilleInt[0].length;
-        boolean[][] grilleBool = new boolean[lignes][colonnes];
-        for (int i = 0; i < lignes; i++) {
-            for (int j = 0; j < colonnes; j++) {
-                grilleBool[i][j] = (grilleInt[i][j] == 1);
-            }
-        }
-        
-        int largeurVoiture = (int) Math.ceil(vehicule.getLongueur() / (double) CELL_SIZE);
-        int hauteurVoiture = (int) Math.ceil(vehicule.getLargeur() / (double) CELL_SIZE);
-        boolean[][] grilleElargie = AStar.elargirObstacles(grilleBool, largeurVoiture, hauteurVoiture);
-        
-        double decalage = vehicule.getLongueur() / 2.0;
-        double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
-        double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
-        int departX = (int) (frontX / CELL_SIZE);
-        int departY = (int) (frontY / CELL_SIZE);
+        int centreX = parking.x + parking.width/2;
+        int centreY = parking.y + parking.height/2;
+        int arriveeX = centreX / TAILLE_CASE;
+        int arriveeY = centreY / TAILLE_CASE;
 
-        List<Node> path = AStar.chemin(grilleElargie, departX, departY, arriveeX, arriveeY);
-        if (path.isEmpty()) {
-            System.out.println("Pas de chemin trouvé vers la meilleure place.");
-            this.cheminPlanifie = null;
-        } else {
-            // Optionnel : lisser le chemin avec Catmull-Rom si vous le souhaitez
-            List<Point2D.Double> rawPath = new ArrayList<>();
-            for (Node node : path) {
-                double x = node.x * CELL_SIZE + CELL_SIZE / 2.0;
-                double y = node.y * CELL_SIZE + CELL_SIZE / 2.0;
-                rawPath.add(new Point2D.Double(x, y));
-            }
-            List<Point2D.Double> smoothPath = CatmullRoomSpline.interpolation(rawPath, 10);
-            view.setCheminPlanifieS(smoothPath);
-            this.cheminPlanifie = path;
-            cheminIndex = 0;
-            System.out.println("Chemin trouvé vers la meilleure place (lissé).");
-        }
-        
-        if (temps == null || !temps.isRunning()) {
-            startTimer();
-        }
-    }
+        // orientation de départ et d'arrivée (en multiples de 45° → index 0..7)
+        int stheta = (int)Math.round(vehicule.getAngle()/45.0) % 8;
+        orientationPlace = parking.width >= parking.height ? 0 : 90;
+        int gtheta = orientationPlace / 45;
 
-    private Rectangle selectMeilleurParking() {
-        // On récupère la liste des places de parking depuis la vue.
-        Rectangle[] places = view.getPlacesDeParking(); 
-        if (places == null || places.length == 0) {
-            return null;
-        }
-        
-        // Récupérer la grille et la convertir en booléen
-        int[][] grilleInt = view.grillage();
-        int lignes = grilleInt.length;
-        int colonnes = grilleInt[0].length;
-        boolean[][] grilleBool = new boolean[lignes][colonnes];
-        for (int i = 0; i < lignes; i++) {
-            for (int j = 0; j < colonnes; j++) {
-                grilleBool[i][j] = (grilleInt[i][j] == 1);
-            }
-        }
-        
-        // Élargir les obstacles selon la taille de la voiture
-        int largeurVoiture = (int) Math.ceil(vehicule.getLongueur() / (double) CELL_SIZE);
-        int hauteurVoiture = (int) Math.ceil(vehicule.getLargeur() / (double) CELL_SIZE);
-        boolean[][] grilleElargie = AStar.elargirObstacles(grilleBool, largeurVoiture, hauteurVoiture);
-        
-        // Calculer la position de départ (avant du véhicule)
-        double decalage = vehicule.getLongueur() / 2.0;
-        double frontX = vehicule.getX() + decalage * Math.cos(Math.toRadians(vehicule.getAngle()));
-        double frontY = vehicule.getY() + decalage * Math.sin(Math.toRadians(vehicule.getAngle()));
-        int departX = (int) (frontX / CELL_SIZE);
-        int departY = (int) (frontY / CELL_SIZE);
-        
-        Rectangle best = null;
-        int bestCost = Integer.MAX_VALUE;
-        
-        // Pour chaque place, calculer le chemin et conserver celle dont le coût est le plus faible.
-        for (Rectangle r : places) {
-            int centreX = r.x + r.width / 2;
-            int centreY = r.y + r.height / 2;
-            int arriveeX = centreX / CELL_SIZE;
-            int arriveeY = centreY / CELL_SIZE;
-            List<Node> path = AStar.chemin(grilleElargie, departX, departY, arriveeX, arriveeY);
-            if (!path.isEmpty() && path.size() < bestCost) {
-                bestCost = path.size();
-                best = r;
-            }
-        }
-        return best;
-    }
-
-    private void suivreChemin() {
-        if (cheminIndex >= cheminPlanifie.size()) { // Chemin terminé
-            cheminPlanifie = null;
+        // → appel à HybridAStar uniquement
+        cheminPlanifie = HybridAStar.chemin(
+            grilleElargie,
+            departX, departY, stheta,
+            arriveeX, arriveeY, gtheta
+        );
+        if (cheminPlanifie.isEmpty()) {
+            System.out.println("Pas de chemin hybride trouvé.");
+            cheminLisse = null;
             return;
         }
-        
-        // Récupération de la cellule cible et conversion en coordonnées (centre)
-        Node etape = cheminPlanifie.get(cheminIndex);
-        int cibleX = etape.x * CELL_SIZE + CELL_SIZE / 2;
-        int cibleY = etape.y * CELL_SIZE + CELL_SIZE / 2;
-        
-        // Calcul du vecteur vers le centre de la cellule et de la distance
+
+        // conversion en rawPath + lissage spline
+        List<Point2D.Double> rawPath = new ArrayList<>();
+        for (HybridAStar.Node hn : cheminPlanifie) {
+            double x = hn.x * TAILLE_CASE + TAILLE_CASE/2.0;
+            double y = hn.y * TAILLE_CASE + TAILLE_CASE/2.0;
+            rawPath.add(new Point2D.Double(x, y));
+        }
+        cheminLisse = CatmullRoomSpline.interpolationCentripetal(rawPath, 10);
+        indexChemin = 0;
+        System.out.println("Chemin hybride + centre ajouté, lissé.");
+    }
+
+    /**
+     * Suit le chemin planifié étape par étape.
+     * Ajuste la position et l'orientation du véhicule.
+     */
+    private void suivreChemin(){
+
+        if (cheminPlanifie == null || cheminPlanifie.isEmpty()) {
+                return;
+            }
+
+        if (indexChemin >= cheminPlanifie.size()) {
+            phaseFinale = true;
+            return;
+        }
+
+        // 1) Si plus de points, on finalise le stationnement
+        HybridAStar.Node last = cheminPlanifie.get(cheminPlanifie.size() - 1);
+        double finalX = last.x * TAILLE_CASE + TAILLE_CASE / 2.0;
+        double finalY = last.y * TAILLE_CASE + TAILLE_CASE / 2.0;
+        double distFinal = Point2D.distance(vehicule.getX(), vehicule.getY(), finalX, finalY);
+        if(distFinal < 4) {
+            Rectangle parking = vue.getParkingDisponible();
+            if (parking == null) {
+                arreterAutonomie();
+                return;
+            }
+
+            // Centre exact de la place
+            double centreX = parking.getX() + parking.getWidth() / 2.0;
+            double centreY = parking.getY() + parking.getHeight() / 2.0;
+
+            // Appliquer orientation (0, 90, 180, 270)
+            vehicule.tourner(orientationPlace);
+
+            // Centrage sans décalage
+            vehicule.setPosition(centreX, centreY);
+            vehicule.redresserRoues();
+            arreterAutonomie();
+
+            return;
+        }
+
+                // Si je m'approche d'un point et quil me fait pas vrmt changé de direction je next
+        while (indexChemin < cheminPlanifie.size() - 1) {
+            Node n = cheminPlanifie.get(indexChemin);
+            double cx = n.x * TAILLE_CASE + TAILLE_CASE / 2.0;
+            double cy = n.y * TAILLE_CASE + TAILLE_CASE / 2.0;
+            double d = Point2D.distance(cx, cy, vehicule.getX(), vehicule.getY());
+            if (d < 8) {
+                indexChemin++; // trop proche, on passe au suivant
+            } else break;
+        }
+
+        // 2) Sinon, on suit le chemin comme avant…
+        Node etape = cheminPlanifie.get(indexChemin);
+        int cibleX = etape.x * TAILLE_CASE + TAILLE_CASE / 2;
+        int cibleY = etape.y * TAILLE_CASE + TAILLE_CASE / 2;
         double dx = cibleX - vehicule.getX();
         double dy = cibleY - vehicule.getY();
         double distance = Math.hypot(dx, dy);
-        
-        // Calcul de l'angle désiré (direction vers le centre de la cellule)
+
+        // dès qu'on est proche de l'étape, on passe à la suivante
+        if(distance < 5){
+                   // seuil pour passer au suivant
+            indexChemin++;
+            return;
+        }
+
+        // rotation progressive
         double targetAngle = Math.toDegrees(Math.atan2(dy, dx));
         double currentAngle = vehicule.getAngle();
-        // Normaliser la différence d'angle entre -180° et 180°
-        double angleDiff = ((targetAngle - currentAngle + 180) % 360) - 180;
-        
-        // Si la déviation est trop grande, tourner progressivement
-        double toleranceAngle = 3; // Tolérance en degrés
-        double rotationStep = 5;   // Pas de rotation par tick
-        if (Math.abs(angleDiff) > toleranceAngle) {
-            if (angleDiff > 0) {
-                currentAngle += Math.min(rotationStep, angleDiff);
-            } else {
-                currentAngle -= Math.min(rotationStep, Math.abs(angleDiff));
-            }
-            vehicule.tourner(currentAngle);
-        }
-        
-        // Déterminer la vitesse en fonction de l'angle (plus faible en virage)
-        double step = (Math.abs(angleDiff) > toleranceAngle) ? 1 : Math.min(2, distance);
-        
-        // Utiliser l'angle mis à jour pour avancer en simultané
+        double angleDiff = ((targetAngle - currentAngle + 540) % 360) - 180;
+        double ratio = Math.min(1.0, Math.abs(angleDiff) / 45.0); // normalisé
+        double easing = Math.sin(ratio * Math.PI / 2); // ease-out
+        double rotationStep = easing * angleDiff * 0.2; // facteur d'ajustement
+        double newAngle = currentAngle + rotationStep;
+        vehicule.tourner(newAngle);
+
+
+        // avancée
+        double step = Math.min(2, distance);
         double newX = vehicule.getX() + step * Math.cos(Math.toRadians(currentAngle));
         double newY = vehicule.getY() + step * Math.sin(Math.toRadians(currentAngle));
         vehicule.setPosition(newX, newY);
+
         
-        // Si le véhicule est très proche de la cible, passer au point suivant
-        if (distance < 5) {
-            vehicule.setPosition(cibleX, cibleY);
-            cheminIndex++;
-        } else {
-            // En cas de collision, annuler le déplacement
-            if (vehicule.detecCollision(view.getObstacles())) {
-                vehicule.setPosition(vehicule.getX() - step * Math.cos(Math.toRadians(currentAngle)),
-                                       vehicule.getY() - step * Math.sin(Math.toRadians(currentAngle)));
-            }
-        }
+
     }
 
     
