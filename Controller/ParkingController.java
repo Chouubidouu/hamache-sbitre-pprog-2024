@@ -47,7 +47,7 @@ public class ParkingController {
      * Installe les listeners clavier pour mode manuel et auto. 
      */
     private void initialiserEcouteurs() {
-        vue.deplacements(new KeyAdapter() {
+        vue.addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) {
                 touchesAppuyees[e.getKeyCode()] = true;
                 if (e.getKeyCode() == KeyEvent.VK_A) planifierChemin();
