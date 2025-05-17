@@ -1,17 +1,29 @@
 package View;
 
-import Controller.ParkingController;
-import Model.Vehicule;
-import Util.HybridAStar.Node;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.event.KeyAdapter;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
+
 import javax.imageio.ImageIO;
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+import Controller.ParkingController;
+import Model.Vehicule;
+import Util.HybridAStar.Node;
 
 public class ParkingView extends JFrame {
     
@@ -40,7 +52,7 @@ public class ParkingView extends JFrame {
     public ParkingView() {
         try {
             voitureImg = ImageIO.read(
-              getClass().getResource("/ressources/voiture.png")
+              getClass().getResource("/images/voiture.png")
             );
         } catch (IOException e) {
             e.printStackTrace();
@@ -272,7 +284,7 @@ public class ParkingView extends JFrame {
         controlPanel.setFocusable(false);
 
         JButton btnSeGarer = new JButton("Se garer");
-        JButton btnReprendre = new JButton("Reprendre la main");
+        JButton btnReprendre = new JButton("Prendre la main");
         btnReprendre.setText("<html>Reprendre<br>le contrôle</html>");
 
         btnSeGarer.setFocusable(false);

@@ -1,17 +1,20 @@
 package Controller;
 
+import java.awt.Rectangle;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.geom.Point2D;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.Timer;
+
 import Model.Vehicule;
 import Util.AStar;
 import Util.CatmullRoomSpline;
 import Util.HybridAStar;
 import Util.HybridAStar.Node;
 import View.ParkingView;
-import java.awt.Rectangle;
-import java.awt.event.*;
-import java.awt.geom.Point2D;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.Timer;
 
 /**
  * Contrôleur de stationnement autonome.
