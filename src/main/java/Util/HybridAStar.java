@@ -9,6 +9,14 @@ import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Set;
 
+/**
+ * Implémente l'algorithme Hybrid A* pour la recherche de chemin dans une grille
+ * en tenant compte de l'orientation du véhicule.
+ * Cet algorithme étend l'A* classique en ajoutant une dimension d'orientation (theta).
+ * Chaque nœud est défini par ses coordonnées x, y et une orientation discrète (theta)
+ * qui prend des valeurs de 0 à 7 (correspondant à des incréments de 45°).
+ * 
+ */
 public class HybridAStar {
     public static class Node {
         public int x, y, theta;    // theta = 0..7 pour 8 orientations (45° par incrément)
@@ -28,9 +36,21 @@ public class HybridAStar {
     }
 
     /**
+     * Calcule un chemin entre une position de départ et une position d'arrivée dans la grille
+     * en utilisant l'algorithme Hybrid A*.
+     * La grille d'obstacles est fournie sous la forme d'un tableau 2D de booléens
+     * (true indique la présence d'un obstacle). L'algorithme tient compte de l'orientation en
+     * ajoutant la dimension theta lors de la recherche.
+     *
      * @param grid   grille d’obstacles (true = obstacle)
-     * @param sx,sy,stheta position et orientation de départ
-     * @param gx,gy,gtheta position et orientation finales
+     * @param sx     coordonnée x de départ
+     * @param sy     coordonnée y de départ
+     * @param stheta orientation de départ (0 à 7)
+     * @param gx     coordonnée x de l’objectif
+     * @param gy     coordonnée y de l’objectif
+     * @param gtheta orientation finale souhaitée (0 à 7)
+     * @return une liste de {@code Node} représentant le chemin trouvé,
+     *         ou une liste vide si aucun chemin n'est trouvé
      */
     public static List<Node> chemin(boolean[][] grid,
                                     int sx,int sy,int stheta,
@@ -77,6 +97,18 @@ public class HybridAStar {
         return Collections.emptyList();
     }
 
+    /**
+     * Met à jour les valeurs d'un nœud enfant et l'insère dans la file ouverte si besoin.
+     *
+     * @param parent le nœud parent depuis lequel le nœud enfant est généré
+     * @param child  le nœud enfant à mettre à jour
+     * @param ng     le nouveau coût cumulé du nœud enfant
+     * @param gx     coordonnée x de la position d'arrivée
+     * @param gy     coordonnée y de la position d'arrivée
+     * @param gtheta orientation finale souhaitée (0 à 7)
+     * @param open   la file de priorité représentant l'ensemble des nœuds ouverts
+     * @return {@code true} si le nœud enfant a été mis à jour, {@code false} sinon
+     */
     private static boolean updateNode(Node parent, Node child, double ng,
                                       int gx,int gy,int gtheta,
                                       PriorityQueue<Node> open) {
@@ -92,6 +124,18 @@ public class HybridAStar {
         return false;
     }
 
+    /**
+     * Calcule l'heuristique pour un nœud donné en fonction de la position et de l'orientation
+     * finale souhaitée.
+     * L'heuristique combine la distance euclidienne entre la position actuelle et la position d'arrivée
+     * ainsi qu'une pénalité en fonction de la différence d'orientation.
+     *
+     * @param n      le nœud dont l'heuristique doit être calculée
+     * @param gx     coordonnée x de l'objectif
+     * @param gy     coordonnée y de l'objectif
+     * @param gtheta orientation finale souhaitée (0 à 7)
+     * @return la valeur heuristique pour le nœud {@code n}
+     */
     private static double heuristique(Node n, int gx,int gy,int gtheta) {
         double dpos = Math.hypot(gx-n.x, gy-n.y);
         double dtheta = Math.min(Math.abs(gtheta-n.theta), 8-Math.abs(gtheta-n.theta));

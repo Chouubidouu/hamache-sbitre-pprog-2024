@@ -18,8 +18,11 @@ import View.ParkingView;
 
 /**
  * Contrôleur de stationnement autonome.
- * Planifie et suit un chemin lissé entre la position du véhicule
- * et le centre de la place de parking.
+ * Cette classe planifie et suit un chemin lissé entre la position actuelle du véhicule
+ * et le centre d'une place de parking sélectionnée. Elle propose un mode manuel (via
+ * l'utilisation des touches) et un mode automatique (basé sur l'algorithme Hybrid A* et
+ * l'interpolation Catmull-Rom) pour guider le véhicule vers la place.
+ * 
  */
 public class ParkingController {
     private final ParkingView vue;
@@ -36,6 +39,11 @@ public class ParkingController {
 
     /**
      * Initialise le contrôleur avec la vue et le véhicule.
+     * Le constructeur récupère la taille de cellule depuis la vue, installe les écouteurs
+     * clavier et démarre le timer de mise à jour, puis associe ce contrôleur à la vue.
+     *
+     * @param vue      la vue du simulateur de parking.
+     * @param vehicule le véhicule à contrôler.
      */
     public ParkingController(ParkingView vue, Vehicule vehicule) {
         this.vue = vue;
@@ -47,8 +55,10 @@ public class ParkingController {
         vue.setControleur(this);
     }
 
-    /** 
-     * Installe les listeners clavier pour mode manuel et auto. 
+    /**
+     * Installe les écouteurs clavier pour les modes manuel et automatique.
+     * Les touches A et S sont utilisées respectivement pour lancer la planification 
+     * du chemin automatique et pour arrêter l'autonomie et revenir au mode manuel.
      */
     private void initialiserEcouteurs() {
         vue.addKeyListener(new KeyAdapter() {
@@ -66,16 +76,20 @@ public class ParkingController {
         });
     }
 
-    /** 
-     * Démarre la boucle de mise à jour toutes les 20 ms. 
+    /**
+     * Démarre la boucle de mise à jour des mouvements du véhicule.
+     * Le timer se déclenche toutes les 20 millisecondes pour mettre à jour
+     * le mouvement en mode manuel ou automatique.
      */
     private void demarrerMinuteur() {
         minuteur = new Timer(20, e -> mettreAJourMouvements());
         minuteur.start();
     }
 
-    /** 
-     * Réinitialise le mode auto et revient au manuel.
+    /**
+     * Arrête le mode automatique et réinitialise le chemin planifié.
+     * Cette méthode réinitialise les chemins planifiés et lissés, remet l'indice
+     * d'itinéraire à zéro, réactive le contrôle manuel et demande un repaint.
      */
     public void arreterAutonomie() {
         cheminPlanifie = null;
@@ -87,8 +101,11 @@ public class ParkingController {
         System.out.println("Arrêt de l'autonomie – contrôle manuel réactivé");
     }
 
-    /** 
-     * Gère manuellement ou automatiquement le mouvement du véhicule.
+    /**
+     * Met à jour les mouvements du véhicule en mode manuel ou automatique.
+     * En l'absence d'un chemin planifié, les commandes clavier permettent de déplacer
+     * manuellement le véhicule (avancer, reculer, tourner). Sinon, le véhicule suit
+     * le chemin lissé planifié.
      */
     private void mettreAJourMouvements() {
         boolean aBouge = false;
@@ -121,8 +138,12 @@ public class ParkingController {
     }
 
     /**
-     * Planifie un chemin depuis la position actuelle du véhicule
-     * jusqu'au centre de la place de parking sélectionnée.
+     * Planifie un chemin depuis la position actuelle du véhicule jusqu'au centre de la place de parking.
+     * La méthode convertit d'abord la grille issue de la vue en tableau booléen et élargit les obstacles
+     * en fonction de la taille du véhicule. Elle détermine ensuite la position de départ (à l'avant du véhicule)
+     * et, pour chaque place de parking disponible, calcule le chemin via l'algorithme Hybrid A*.
+     * Le chemin le plus court (en coût) est sélectionné, lissé avec une interpolation centripète de Catmull-Rom,
+     * puis assigné à la vue.
      */
     public void planifierChemin() {
         int[][] grilleInt = vue.grillage();
@@ -217,8 +238,11 @@ public class ParkingController {
     }
 
     /**
-     * Suit le chemin planifié étape par étape.
-     * Ajuste la position et l'orientation du véhicule.
+     * Suit le chemin planifié étape par étape pour guider le véhicule.
+     * Si le véhicule se rapproche suffisamment du dernier point du chemin,
+     * il finalise le stationnement en positionnant le véhicule au centre de la place
+     * et en appliquant l'orientation finale. Sinon, il avance vers le point courant
+     * du chemin en effectuant une rotation progressive.
      */
     private void suivreChemin(){
 

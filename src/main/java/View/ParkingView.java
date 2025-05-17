@@ -25,6 +25,15 @@ import Controller.ParkingController;
 import Model.Vehicule;
 import Util.HybridAStar.Node;
 
+/**
+ * Vue principale du simulateur de parking.
+ * Cette classe étend {@code JFrame} et affiche l'environnement de stationnement,
+ * comprenant la grille, le véhicule, les obstacles, les places de parking ainsi que
+ * le chemin planifié calculé par l'algorithme Hybrid A*.
+ * Un panneau de contrôle avec deux boutons (« Se garer » et « Reprendre le contrôle »)
+ * permet de passer en mode autonome ou manuel.
+ *
+ */
 public class ParkingView extends JFrame {
     
     private JPanel panel;
@@ -41,14 +50,32 @@ public class ParkingView extends JFrame {
 
     public final int tailleCell = 20;
     
+
+    /**
+     * Renvoie le tableau des obstacles.
+     *
+     * @return un tableau de {@code Rectangle} représentant les obstacles.
+     */
     public Rectangle[] getObstacles() {
         return obstacles;
     }
 
+    /**
+     * Renvoie le tableau des places de parking.
+     *
+     * @return un tableau de {@code Rectangle} représentant les places de parking.
+     */
     public Rectangle[] getPlacesDeParking() {
         return placesDeParking;
     }
 
+    /**
+     * Construit la vue principale du simulateur de parking.
+     * 
+     * Charge l'image du véhicule, initialise la frame, les composants, l'environnement,
+     * ajoute le panel principal et le panneau de contrôle, puis crée le contrôleur associé.
+     * 
+     */
     public ParkingView() {
         try {
             voitureImg = ImageIO.read(
@@ -67,11 +94,18 @@ public class ParkingView extends JFrame {
         setVisible(true);
     }
 
-     // Setter pour le chemin (à appeler depuis ParkingController)
-     public void setCheminPlanifie(List<Node> chemin) {
+    /**
+     * Définit le chemin planifié calculé en interne (appelé depuis le contrôleur).
+     *
+     * @param chemin une liste de {@code Node} représentant le chemin planifié.
+     */  
+    public void setCheminPlanifie(List<Node> chemin) {
         this.cheminPlanifie = chemin;
     }
 
+    /**
+     * Initialise les paramètres de la frame (titre, fermeture, taille maximale, position, etc.).
+     */
     private void initialisationFrame() {
         setTitle("Simulateur Parking");
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -79,6 +113,12 @@ public class ParkingView extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    /**
+     * Initialise le panneau principal de la vue.
+     * 
+     * Le panneau est un JPanel personnalisé qui dessine l'environnement de stationnement,
+     * y compris le véhicule, les places de parking, les obstacles et la grille.
+     */
     private void initialisationComponent() {
         panel = new JPanel() {
             @Override
@@ -172,11 +212,20 @@ public class ParkingView extends JFrame {
         vehicule = new Vehicule(250, 400, 0);
     }
     
-    
+    /**
+     * Ajoute un {@code KeyAdapter} à la vue pour gérer les déplacements manuels.
+     *
+     * @param adapter l'adaptateur de touches à ajouter
+     */
     public void deplacements(KeyAdapter adapter) {
         super.addKeyListener(adapter);
     }
 
+    /**
+     * Initialise l'environnement réel avec les places de parking et les obstacles.
+     * Les places de parking et obstacles sont définis ici avec leurs dimensions et
+     * positions réalistes.    
+     */
     private void environnementReel() {
         // Création de plusieurs places de parking réalistes avec les dimensions d'origine
         placesDeParking = new Rectangle[]{
@@ -216,7 +265,14 @@ public class ParkingView extends JFrame {
         
     }
 
-    // fonctions grilles pour les algorithmes
+/**
+     * Génère et retourne la grille utilisée par les algorithmes de recherche de chemin.
+     * La grille est construite à partir des dimensions de la vue, avec chaque cellule
+     * de taille {@code tailleCell}. Une cellule intersectant un obstacle se voit attribuer
+     * la valeur 1.
+     *
+     * @return un tableau 2D d'entiers représentant la grille (1 = obstacle, 0 = libre)
+     */    
     public int[][] grillage(){
         int ligne = this.getHeight() / tailleCell;
         int colonne = this.getWidth() / tailleCell;
@@ -236,6 +292,11 @@ public class ParkingView extends JFrame {
         return grille;
     }
 
+    /**
+     * Trace la grille sur le panneau, avec des lignes semi-transparentes.
+     *
+     * @param g2d l'objet {@code Graphics2D} utilisé pour le dessin
+     */
     private void dessinerGrille(Graphics2D g2d) {
         int lignes = this.getHeight() / tailleCell;
         int colonnes = this.getWidth() / tailleCell;
@@ -251,6 +312,13 @@ public class ParkingView extends JFrame {
         }
     }
 
+    /**
+     * Renvoie la place de parking la plus proche du véhicule.
+     * La distance est calculée par rapport au centre de chaque place.
+     *
+     * @return un {@code Rectangle} correspondant à la place de parking la plus proche,
+     *         ou {@code null} s'il n'y a aucune place disponible.
+     */
     public Rectangle getParkingDisponible() {
         if (placesDeParking == null || placesDeParking.length == 0) {
             return null; // Aucune place disponible
@@ -273,11 +341,23 @@ public class ParkingView extends JFrame {
         return placeProche;
     }
 
+    /**
+     * Définit le chemin lissé (résultat d'une interpolation, par exemple Catmull-Rom) à afficher.
+     *
+     * @param chemin une liste de {@code Point2D.Double} représentant le chemin lissé
+     */
     public void setCheminPlanifieS(List<Point2D.Double> chemin) {
         this.pathS = chemin;
         repaint();
     }
 
+    /**
+     * Initialise le panneau de contrôle (boutons) placé en bas de la fenêtre.
+     * Deux boutons sont créés :
+     * Se garer lance la planification du chemin via le contrôleur.
+     * Reprendre le contrôle (affiché sur deux lignes) réactive le mode manuel.
+     * Les boutons n'acceptent pas le focus afin de laisser le clavier contrôlé par la vue.
+     */
     private void initControlPanel() {
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
         controlPanel.setOpaque(false);
@@ -317,7 +397,11 @@ public class ParkingView extends JFrame {
         getContentPane().add(controlPanel, BorderLayout.SOUTH);
     }
 
-    // Un setter pour transmettre le contrôleur
+    /**
+     * Définit le contrôleur de la vue.
+     *
+     * @param ctrl le {@code ParkingController} à associer à cette vue
+     */
     public void setControleur(ParkingController ctrl) {
         this.controller = ctrl;
     }

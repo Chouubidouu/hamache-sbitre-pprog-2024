@@ -4,12 +4,24 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Fournit des méthodes pour effectuer une interpolation centripète de Catmull-Rom.
+ * Cette classe permet de générer un chemin lissé à partir d'une liste de points de contrôle,
+ * en utilisant l'algorithme d'interpolation centripète (avec α = 0.5). Le résultat est une liste
+ * de points interpolés, qui peut être utilisée pour lisser des trajectoires dans une simulation graphique.
+ *
+ */
 public class CatmullRoomSpline {
 
-    /**
-     * Interpolation centripète de Catmull-Rom (α=0.5) entre tous les points.
-     * @param pts liste de points de contrôle
-     * @param samples nombre de points générés par segment
+     /**
+     * Effectue une interpolation centripète de Catmull-Rom sur une liste de points de contrôle.
+     * Pour chaque segment formé par deux points consécutifs, cette méthode génère un nombre spécifié
+     * de points interpolés. Les points de contrôle sont considérés dans leur ordre, et les extrémités
+     * du chemin sont préservées.
+     *
+     * @param pts     la liste des points de contrôle (obligatoirement de taille ≥ 2)
+     * @param samples le nombre de points interpolés générés pour chaque segment
+     * @return une liste de {@code Point2D.Double} représentant le chemin lissé
      */
     public static List<Point2D.Double> interpolationCentripetal(
         List<Point2D.Double> pts, int samples) {
@@ -50,6 +62,18 @@ public class CatmullRoomSpline {
         return result;
     }
 
+    /**
+     * Effectue une interpolation linéaire entre deux points pour un paramètre donné.
+     * Cette méthode calcule un point intermédiaire entre {@code P} et {@code Q} en fonction
+     * de la relation temporelle donnée par {@code tP} et {@code tQ} ainsi que la valeur {@code t}.
+     *
+     * @param P   le premier point
+     * @param Q   le second point
+     * @param tP  la valeur temporelle associée à {@code P}
+     * @param tQ  la valeur temporelle associée à {@code Q}
+     * @param t   la valeur temporelle à laquelle interpoler
+     * @return un {@code Point2D.Double} représentant le point interpolé
+     */
     private static Point2D.Double interpolate(
     Point2D.Double P, Point2D.Double Q,
     double tP, double tQ, double t) {

@@ -7,6 +7,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.PriorityQueue;
 
+/**
+ * Implémente l'algorithme A* pour la recherche de chemin dans une grille.
+ * La classe offre également une méthode permettant d'élargir les obstacles dans la grille
+ * afin de tenir compte de la taille d'un véhicule.
+ * 
+ */
 public class AStar{
 
     // classe interne les noeuds represente une cellule de la grille 
@@ -17,12 +23,17 @@ public class AStar{
         public double f; // f=g+h
         public Node parent;
     
-
         public Node(int x, int y){
             this.x = x;
             this.y = y;
         }
 
+        /**
+         * Compare ce nœud avec un autre objet pour vérifier s'ils représentent la même cellule.
+         *
+         * @param obj l'objet à comparer
+         * @return {@code true} si l'objet est un Node avec les mêmes coordonnées, {@code false} sinon
+         */
         @Override
         public boolean equals(Object obj){
             if(!(obj instanceof Node)) return false;
@@ -47,6 +58,19 @@ public class AStar{
         return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
     }
 
+    /**
+     * Calcule un chemin entre un point de départ et un point d'arrivée dans une grille donnée
+     * en utilisant l'algorithme A*.
+     * La grille doit être fournie sous forme d'un tableau 2D de booléens où {@code true}
+     * représente un obstacle et {@code false} une cellule libre.
+     *
+     * @param grille   la grille de recherche (true = obstacle, false = libre)
+     * @param debutX   coordonnée x du point de départ
+     * @param debutY   coordonnée y du point de départ
+     * @param arriveeX coordonnée x du point d'arrivée
+     * @param arriveeY coordonnée y du point d'arrivée
+     * @return une liste de {@code Node} représentant le chemin trouvé, ou une liste vide s'il n'existe pas de chemin
+     */
     public static List<Node> chemin(boolean [][] grille, int debutX, int debutY, int arriveeX, int arriveeY){
         // Initialisation des noeuds de départ et d'arrivée
         Node depart = new Node(debutX, debutY);
@@ -104,11 +128,15 @@ public class AStar{
     }
 
     /**
-     * Élargit les obstacles dans la grille en fonction de la taille de la voiture.
-     * @param grille La grille d'origine (true = obstacle, false = libre)
-     * @param largeurVoiture Largeur de la voiture en cellules
-     * @param hauteurVoiture Hauteur de la voiture en cellules
-     * @return Une nouvelle grille avec les obstacles élargis
+     * Élargit les obstacles dans la grille en fonction de la taille du véhicule.
+     * Pour chaque cellule contenant un obstacle dans la grille d'origine,
+     * les cellules environnantes sont également marquées comme obstacles afin
+     * d'éviter que le véhicule ne passe trop près d'un obstacle.
+     *
+     * @param grille          la grille d'origine (true = obstacle, false = libre)
+     * @param largeurVoiture  largeur du véhicule exprimée en nombre de cellules
+     * @param hauteurVoiture  hauteur du véhicule exprimée en nombre de cellules
+     * @return une nouvelle grille où les obstacles ont été élargis
      */
     public static boolean[][] elargirObstacles(boolean[][] grille, int largeurVoiture, int hauteurVoiture) {
         int nbRows = grille.length;
